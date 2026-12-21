@@ -84,6 +84,19 @@
   .error{background:var(--rojo-claro);color:var(--rojo);padding:12px 16px;border-radius:14px;margin-top:14px;font-weight:600}
   .nota{color:var(--suave);font-size:.85rem;margin-top:10px}
   .oculto{display:none!important}
+  .pin-puntos{display:flex;justify-content:center;align-items:center;gap:14px;min-height:40px;margin-bottom:14px}
+  .pin-punto{width:20px;height:20px;border-radius:50%;border:2px solid var(--tinta);background:transparent;transition:background .1s}
+  .pin-punto.lleno{background:var(--tinta)}
+  .pin-vacio{color:var(--suave);font-size:.95rem}
+  .pin-teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+  .pin-tecla{min-height:72px;font-size:1.7rem;font-weight:600;border-radius:18px;border:2px solid var(--linea);background:var(--carta);color:var(--tinta);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .pin-tecla:active{background:var(--fondo);transform:scale(.97)}
+  .pin-borrar{font-size:1.5rem;color:var(--suave)}
+  .pin-entrar{background:var(--verde);border-color:var(--verde);color:#fff;font-size:1.15rem}
+  .pin-entrar:disabled{opacity:.45;cursor:default}
+  .pin-temblor{animation:temblor .4s}
+  @keyframes temblor{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
   @media (max-width:520px){
     html{font-size:18px}
     table{font-size:.8rem} th,td{padding:9px 3px}
@@ -422,31 +435,54 @@ function editarPrestamo(p,m){
 
 function pantallaLogin(){
   let correo="";try{correo=localStorage.getItem("correo_hayde")||""}catch(e){}
-  app.innerHTML=`<div style="max-width:420px;margin:8vh auto 0">
-    <div style="text-align:center;font-size:3.5rem">🏡</div>
-    <h1 style="text-align:center;font-size:1.4rem;margin:8px 0 22px">Contabilidad Pan de Azúcar</h1>
+  let pin="",ocupado=false;
+  app.innerHTML=`<div style="max-width:400px;margin:4vh auto 0">
+    <div style="text-align:center;font-size:3rem">🏡</div>
+    <h1 style="text-align:center;font-size:1.3rem;margin:6px 0 18px">Contabilidad Pan de Azúcar</h1>
     <div class="carta">
-      <div id="l-correo-box" class="${correo?"oculto":""}"><label for="l-correo">Tu correo</label>
+      <div id="l-correo-box" class="${correo?"oculto":""}"><label for="l-correo" style="margin-top:0">Tu correo</label>
         <input id="l-correo" type="email" inputmode="email" autocomplete="username" value="${esc(correo)}"></div>
-      <label for="l-pin">${correo?"Hola, Hayde. Poné tu PIN":"PIN"}</label>
-      <input id="l-pin" class="monto" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
-      <div id="error" class="error oculto"></div>
-      <div class="acciones"><button class="primario" id="l-entrar">Entrar</button></div>
-      ${correo?`<div class="nota" style="text-align:center"><a href="#" id="l-otro">Entrar con otro correo</a></div>`:""}
+      <div style="text-align:center;font-weight:600;margin:${correo?"0":"18px"} 0 10px">${correo?"Hola, Hayde. Poné tu PIN":"PIN (6 números)"}</div>
+      <div id="l-puntos" class="pin-puntos" aria-live="polite"></div>
+      <div id="error" class="error oculto" style="text-align:center"></div>
+      <div class="pin-teclado">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="pin-tecla" data-n="${n}">${n}</button>`).join("")}
+        <button class="pin-tecla pin-borrar" data-accion="borrar" aria-label="Borrar">⌫</button>
+        <button class="pin-tecla" data-n="0">0</button>
+        <button class="pin-tecla pin-entrar" data-accion="entrar" id="l-entrar">Entrar</button>
+      </div>
+      ${correo?`<div class="nota" style="text-align:center;margin-top:16px"><a href="#" id="l-otro">Entrar con otro correo</a></div>`:""}
     </div></div>`;
-  const pin=document.getElementById("l-pin"),btn=document.getElementById("l-entrar");
-  setTimeout(()=>pin.focus(),50);
+  const puntos=document.getElementById("l-puntos"),btn=document.getElementById("l-entrar");
+  const LARGO=6;
+  const dibujar=()=>{puntos.innerHTML=Array.from({length:LARGO},(_,i)=>`<span class="pin-punto ${i<pin.length?"lleno":""}"></span>`).join("");btn.disabled=pin.length<LARGO||ocupado};
+  const ocultarError=()=>document.getElementById("error").classList.add("oculto");
+  const tecla=n=>{if(ocupado||pin.length>=LARGO)return;pin+=n;ocultarError();dibujar();if(pin.length===LARGO)setTimeout(go,150)};
+  const borrar=()=>{if(ocupado)return;pin=pin.slice(0,-1);dibujar()};
+  const go=async()=>{
+    if(ocupado)return;
+    const c=document.getElementById("l-correo").value.trim();
+    if(!c){document.getElementById("l-correo-box").classList.remove("oculto");return mostrarError("Escribí tu correo.")}
+    if(pin.length<LARGO)return mostrarError("El PIN tiene 6 números.");
+    ocupado=true;btn.textContent="…";dibujar();
+    try{await entrar(c,pin);try{localStorage.setItem("correo_hayde",c)}catch(e){}document.removeEventListener("keydown",teclado);INFO=null;render()}
+    catch(e){ocupado=false;pin="";btn.textContent="Entrar";dibujar();mostrarError(e.message);
+      puntos.classList.remove("pin-temblor");void puntos.offsetWidth;puntos.classList.add("pin-temblor")}};
+  app.querySelectorAll(".pin-tecla").forEach(b=>b.onclick=()=>{
+    if(b.dataset.n!==undefined)tecla(b.dataset.n);else if(b.dataset.accion==="borrar")borrar();else go()});
+  // En la PC también se puede usar el teclado
+  const teclado=e=>{
+    if(!document.getElementById("l-puntos")){document.removeEventListener("keydown",teclado);return}
+    if(e.target&&e.target.id==="l-correo")return;
+    if(/^[0-9]$/.test(e.key)){tecla(e.key);e.preventDefault()}
+    else if(e.key==="Backspace"){borrar();e.preventDefault()}
+    else if(e.key==="Enter"){go();e.preventDefault()}};
+  document.addEventListener("keydown",teclado);
   const otro=document.getElementById("l-otro");
   if(otro)otro.onclick=e=>{e.preventDefault();document.getElementById("l-correo-box").classList.remove("oculto");otro.remove()};
-  const go=async()=>{
-    const c=document.getElementById("l-correo").value.trim(),p=pin.value.trim();
-    if(!c)return mostrarError("Escribí tu correo.");
-    if(!p)return mostrarError("Escribí tu PIN.");
-    btn.disabled=true;btn.textContent="Entrando…";
-    try{await entrar(c,p);try{localStorage.setItem("correo_hayde",c)}catch(e){}INFO=null;render()}
-    catch(e){mostrarError(e.message);btn.disabled=false;btn.textContent="Entrar";pin.value="";pin.focus()}};
-  btn.onclick=go;pin.onkeydown=e=>{if(e.key==="Enter")go()};
+  dibujar();
 }
+
 function ir(h){if(location.hash===h)render();else location.hash=h}
 // ---------- navegación
 async function render(){
