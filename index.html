@@ -99,9 +99,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="config.js"></script>
-<script src="datos.js"></script>
-<script src="informe.js"></script>
+<script src="config.js?v=2"></script>
+<script src="datos.js?v=2"></script>
+<script src="informe.js?v=2"></script>
 <script>
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
 let CATS=[];
@@ -130,7 +130,7 @@ function aviso(texto,deshacer){
   t.classList.remove("oculto");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("oculto"),deshacer?9000:3500);
 }
 function cabecera(titulo,atras="#inicio"){
-  return `<header><button class="volver" onclick="location.hash='${atras}'">← Volver</button><h1>${esc(titulo)}</h1></header>`
+  return `<header><button class="volver" onclick="ir('${atras}')">← Volver</button><h1>${esc(titulo)}</h1></header>`
 }
 function mostrarError(msg){const e=document.getElementById("error");if(e){e.textContent=msg;e.classList.remove("oculto")}else aviso(msg)}
 
