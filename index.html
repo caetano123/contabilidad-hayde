@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ee">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏡</text></svg>">
+<title>Contabilidad de Hayde – Pan de Azúcar</title>
+<style>
+  :root{
+    --fondo:#f6f3ee; --carta:#ffffff; --tinta:#2a2622; --suave:#6b6358; --linea:#e2dbcf;
+    --verde:#2f6f4f; --verde-claro:#e3f0e8; --rojo:#b03a2e; --rojo-claro:#f7e3e0;
+    --azul:#2f4f8f; --azul-claro:#e4eaf6; --ambar:#8a5a12; --ambar-claro:#f6ecd9;
+  }
+  *{box-sizing:border-box}
+  html{font-size:20px}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.4}
+  main{max-width:820px;margin:0 auto;padding:18px 16px 120px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  header h1{font-size:1.35rem;margin:0;flex:1}
+  .volver{font-size:1rem;padding:12px 18px;border-radius:14px;border:2px solid var(--linea);background:var(--carta);cursor:pointer;color:var(--tinta)}
+  .carta{background:var(--carta);border:1px solid var(--linea);border-radius:20px;padding:20px;margin-bottom:16px}
+  .botones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .boton-grande{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:18px;border-radius:22px;border:none;font-size:1.15rem;font-weight:650;cursor:pointer;color:var(--tinta);text-align:center}
+  .boton-grande .ico{font-size:2.6rem;line-height:1}
+  .b-gasto{background:var(--rojo-claro)} .b-cobro{background:var(--verde-claro)}
+  .b-lista{background:var(--ambar-claro)} .b-resumen{background:var(--azul-claro)}
+  .b-prestamos{background:#ece6f3;grid-column:1/-1;min-height:100px;flex-direction:row}
+  .boton-grande:active,.cat:active,.primario:active{transform:scale(.98)}
+  .mes-actual{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}
+  .mes-actual .et{color:var(--suave);font-size:.85rem}
+  .mes-actual .num{font-size:1.25rem;font-weight:700;white-space:nowrap}
+  .verde{color:var(--verde)} .rojo{color:var(--rojo)}
+  h2{font-size:1.15rem;margin:0 0 14px}
+  .paso{color:var(--suave);font-size:.9rem;margin-bottom:6px}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cat{min-height:96px;border-radius:18px;border:2px solid var(--linea);background:var(--carta);font-size:1.02rem;font-weight:600;cursor:pointer;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--tinta)}
+  .cat .ico{font-size:1.9rem}
+  label{display:block;font-weight:600;margin:16px 0 6px}
+  label small{font-weight:400;color:var(--suave)}
+  input,select{width:100%;font-size:1.15rem;padding:14px 16px;border-radius:14px;border:2px solid var(--linea);background:#fff;color:var(--tinta);font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--azul)}
+  .monto{font-size:2rem;font-weight:700;text-align:center;padding:16px}
+  .elegida{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--fondo);font-weight:600}
+  .acciones{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .primario{flex:1;min-height:68px;font-size:1.2rem;font-weight:700;border:none;border-radius:18px;background:var(--verde);color:#fff;cursor:pointer;padding:0 20px}
+  .primario.rojo-bg{background:var(--rojo)}
+  .acciones>*{flex:1}
+  .secundario{min-height:68px;font-size:1.05rem;border:2px solid var(--linea);border-radius:18px;background:var(--carta);cursor:pointer;padding:0 20px;color:var(--tinta)}
+  .peligro{min-height:60px;font-size:1rem;border:2px solid var(--rojo);color:var(--rojo);border-radius:16px;background:#fff;cursor:pointer;padding:0 18px}
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{padding:10px 16px;border-radius:999px;border:2px solid var(--linea);background:#fff;font-size:.95rem;cursor:pointer;color:var(--tinta)}
+  .chip.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .item{display:flex;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
+  .item:last-child{border-bottom:none}
+  .item .izq{flex:1;min-width:0}
+  .item .cat-n{font-weight:650}
+  .item .det{color:var(--suave);font-size:.88rem;overflow:hidden;text-overflow:ellipsis}
+  .item .fecha{color:var(--suave);font-size:.82rem}
+  .item .m{font-weight:700;white-space:nowrap;font-size:1.05rem}
+  .vacio{color:var(--suave);text-align:center;padding:24px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:10px 6px;white-space:nowrap;border-bottom:1px solid var(--linea);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--suave);font-weight:600}
+  .barra-fila{margin:12px 0}
+  .barra-fila .top{display:flex;justify-content:space-between;font-size:.92rem;gap:8px}
+  .barra{height:14px;border-radius:7px;background:var(--fondo);margin-top:5px;overflow:hidden}
+  .barra div{height:100%;background:var(--rojo);border-radius:7px}
+  .totales{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .totales .num{font-size:1.3rem;font-weight:700;white-space:nowrap}
+  .totales .et{color:var(--suave);font-size:.85rem}
+  .descargas{display:grid;grid-template-columns:1fr;gap:12px}
+  .descarga{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border-radius:18px;font-size:1.1rem;font-weight:700;text-decoration:none;color:#fff;background:var(--azul);text-align:center;padding:10px 16px}
+  .descarga.csv{background:#fff;color:var(--verde);border:2px solid var(--verde)}
+  .persona{display:flex;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
+  .persona:last-child{border-bottom:none}
+  .persona .n{flex:1;font-weight:650}
+  .persona .s{text-align:right}
+  .persona .s small{display:block;color:var(--suave);font-size:.8rem}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:16px 20px;border-radius:18px;display:flex;align-items:center;gap:16px;font-size:1.05rem;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw;z-index:10}
+  .toast button{background:#fff;color:var(--tinta);border:none;border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer}
+  .error{background:var(--rojo-claro);color:var(--rojo);padding:12px 16px;border-radius:14px;margin-top:14px;font-weight:600}
+  .nota{color:var(--suave);font-size:.85rem;margin-top:10px}
+  .oculto{display:none!important}
+  @media (max-width:520px){
+    html{font-size:18px}
+    table{font-size:.8rem} th,td{padding:9px 3px}
+    .boton-grande{min-height:130px}
+    .totales .num,.mes-actual .num{font-size:1.05rem}
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" class="toast oculto"><span id="toast-texto"></span><button id="toast-boton">Deshacer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="config.js"></script>
+<script src="datos.js"></script>
+<script src="informe.js"></script>
+<script>
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
+let CATS=[];
+const ICONOS=new Proxy({},{get:(_,nombre)=>(CATS.find(c=>c.nombre===nombre)||{}).icono||"•"});
+const ICONOS_ELEGIR=["🧱","👷","🔨","🪚","🎨","🚿","🔌","💡","💧","🔥","🌳","🧹","🚚","🛒","📜","⚖️","🏛️","🏠","🔑","💵","🧾","📞","🚗","⭐"];
+async function cargarCats(){CATS=await api("/api/categorias")}
+const catsDe=(tipo,incluirOcultas)=>CATS.filter(c=>c.tipo===tipo&&(incluirOcultas||!c.oculta));
+let INFO=null;
+const app=document.getElementById("app");
+
+// ---------- utilidades
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function plata(n){const neg=n<0;n=Math.abs(n);let s=n.toLocaleString("es-UY",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});return (neg?"-$\u00a0":"$\u00a0")+s}
+function fechaLinda(iso){const [a,m,d]=iso.split("-");return `${+d} de ${MESES[+m-1].toLowerCase()} de ${a}`}
+function fechaCorta(iso){const [a,m,d]=iso.split("-");return `${d}/${m}/${a}`}
+function leerMonto(t){t=String(t).replace(/[\s$]/g,"");if(!t)return NaN;
+  if(t.includes(",")){t=t.replace(/\./g,"").replace(",",".")}else if(/^\d{1,3}(\.\d{3})+$/.test(t)){t=t.replace(/\./g,"")}
+  return Number(t)}
+const api=(ruta,opciones)=>servidor(ruta,opciones);
+let toastTimer=null;
+function aviso(texto,deshacer){
+  const t=document.getElementById("toast"),b=document.getElementById("toast-boton");
+  document.getElementById("toast-texto").textContent=texto;
+  b.classList.toggle("oculto",!deshacer);
+  b.onclick=async()=>{t.classList.add("oculto");try{await deshacer();aviso("Listo, se deshizo.");render()}catch(e){aviso(e.message)}};
+  t.classList.remove("oculto");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("oculto"),deshacer?9000:3500);
+}
+function cabecera(titulo,atras="#inicio"){
+  return `<header><button class="volver" onclick="location.hash='${atras}'">← Volver</button><h1>${esc(titulo)}</h1></header>`
+}
+function mostrarError(msg){const e=document.getElementById("error");if(e){e.textContent=msg;e.classList.remove("oculto")}else aviso(msg)}
+
+// ---------- pantallas
+async function inicio(){
+  const hoy=new Date(INFO.hoy+"T12:00"),anio=hoy.getFullYear(),mes=hoy.getMonth();
+  app.innerHTML=`<header><h1>👋 Hola, Hayde</h1><button class="volver" id="salir">🔒 Salir</button></header>
+  <div class="carta"><div class="paso">${MESES[mes]} ${anio}</div><div class="mes-actual" id="mes"><div class="vacio" style="grid-column:1/-1">Cargando…</div></div></div>
+  <div class="botones">
+    <button class="boton-grande b-gasto" onclick="location.hash='#gasto'"><span class="ico">➖</span>Anotar un gasto</button>
+    <button class="boton-grande b-cobro" onclick="location.hash='#cobro'"><span class="ico">➕</span>Anotar un cobro</button>
+    <button class="boton-grande b-lista" onclick="location.hash='#lista'"><span class="ico">📋</span>Ver lo anotado</button>
+    <button class="boton-grande b-resumen" onclick="location.hash='#resumen'"><span class="ico">📊</span>Cómo vengo<br>y PDF / mail</button>
+    <button class="boton-grande b-prestamos" onclick="location.hash='#prestamos'"><span class="ico">🏦</span>Préstamos</button>
+  </div>`;
+  document.getElementById("salir").onclick=async()=>{if(!confirm("¿Cerrar la sesión? Después vas a tener que poner el PIN."))return;await salir();INFO=null;render()};
+  try{const r=await api("/api/resumen?anio="+anio);const m=r.meses[mes];
+    document.getElementById("mes").innerHTML=`<div><div class="et">Entró</div><div class="num verde">${plata(m.ingresos)}</div></div>
+      <div><div class="et">Salió</div><div class="num rojo">${plata(m.gastos)}</div></div>
+      <div><div class="et">Quedó</div><div class="num ${m.saldo<0?"rojo":"verde"}">${plata(m.saldo)}</div></div>`}
+  catch(e){document.getElementById("mes").innerHTML=`<div class="error" style="grid-column:1/-1">${esc(e.message)}</div>`}
+}
+
+function pantallaCategorias(tipo){
+  const cats=catsDe(tipo);
+  app.innerHTML=cabecera(tipo==="gasto"?"Anotar un gasto":"Anotar un cobro")+`
+  <div class="carta"><div class="paso">Paso 1 de 2</div><h2>${tipo==="gasto"?"¿En qué se gastó?":"¿Qué se cobró?"}</h2>
+  <div class="cats">${cats.map(c=>`<button class="cat" data-c="${esc(c.nombre)}"><span class="ico">${esc(c.icono)}</span>${esc(c.nombre)}</button>`).join("")}
+    <button class="cat" id="nueva-cat" style="border-style:dashed;color:var(--azul)"><span class="ico">➕</span>Otra categoría</button></div>
+  <div class="acciones"><button class="secundario" id="gestionar" style="min-height:56px">⚙️ Cambiar o esconder categorías</button></div></div>`;
+  app.querySelectorAll(".cat[data-c]").forEach(b=>b.onclick=()=>formulario({tipo,categoria:b.dataset.c}));
+  document.getElementById("nueva-cat").onclick=()=>nuevaCategoria(tipo,nombre=>formulario({tipo,categoria:nombre}));
+  document.getElementById("gestionar").onclick=()=>gestionarCategorias(tipo);
+}
+
+function formulario(mov){
+  const editando=!!mov.id,tipo=mov.tipo,esGasto=tipo==="gasto";
+  let monto=mov.monto??"",detalle=mov.detalle??"",fecha=mov.fecha||INFO.hoy;
+  if(!editando&&mov.categoria==="Alquiler"){
+    if(INFO.ultimo_alquiler)monto=INFO.ultimo_alquiler;
+    detalle="Alquiler de "+MESES[new Date(INFO.hoy+"T12:00").getMonth()].toLowerCase();
+  }
+  const cats=catsDe(tipo).map(c=>c.nombre);if(mov.categoria&&!cats.includes(mov.categoria))cats.push(mov.categoria);
+  app.innerHTML=cabecera(editando?"Cambiar lo anotado":(esGasto?"Anotar un gasto":"Anotar un cobro"),editando?"#lista":(esGasto?"#gasto":"#cobro"))+`
+  <div class="carta">
+    ${editando?"":`<div class="paso">Paso 2 de 2</div>`}
+    ${editando?`<label>Categoría</label><select id="f-cat">${cats.map(c=>`<option ${c===mov.categoria?"selected":""}>${esc(c)}</option>`).join("")}<option value="__nueva__">➕ Otra categoría…</option></select>`
+      :`<div class="elegida">${ICONOS[mov.categoria]||""} ${esc(mov.categoria)}</div>`}
+    <label for="f-monto">¿Cuánto ${esGasto?"se pagó":"se cobró"}? <small>(en pesos)</small></label>
+    <input id="f-monto" class="monto" inputmode="decimal" autocomplete="off" placeholder="$ 0" value="${monto!==""?esc(String(monto).replace(".",",")):""}">
+    <label for="f-fecha">¿Qué día?</label>
+    <input id="f-fecha" type="date" value="${esc(fecha)}">
+    <label for="f-det">¿Qué fue? <small>(opcional)</small></label>
+    <input id="f-det" value="${esc(detalle)}" placeholder="${esGasto?"Ej: arena y portland":"Ej: alquiler de diciembre"}">
+    ${esGasto?`<label for="f-fac">Número de factura <small>(opcional)</small></label><input id="f-fac" value="${esc(mov.factura||"")}">`:""}
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="primario ${esGasto?"rojo-bg":""}" id="guardar">✔ ${editando?"Guardar cambios":"Guardar"}</button></div>
+    ${editando?`<div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div>`:""}
+  </div>`;
+  const inp=document.getElementById("f-monto");if(!editando)setTimeout(()=>inp.focus(),50);
+  const sel=document.getElementById("f-cat");
+  if(sel)sel.onchange=async()=>{if(sel.value!=="__nueva__")return;
+    const n=(prompt("Nombre de la nueva categoría:")||"").trim();
+    if(!n){sel.value=mov.categoria;return}
+    try{await api("/api/categorias",{method:"POST",body:{tipo,nombre:n,icono:"⭐"}});await cargarCats();
+      const o=document.createElement("option");o.textContent=n;sel.insertBefore(o,sel.lastElementChild);sel.value=n}
+    catch(e){mostrarError(e.message);sel.value=mov.categoria}};
+  document.getElementById("guardar").onclick=async()=>{
+    const n=leerMonto(inp.value);
+    if(!(n>0))return mostrarError("Escribí cuánto fue, por ejemplo 1500.");
+    const datos={tipo,categoria:editando?document.getElementById("f-cat").value:mov.categoria,monto:n,
+      fecha:document.getElementById("f-fecha").value,detalle:document.getElementById("f-det").value,
+      factura:esGasto?document.getElementById("f-fac").value:""};
+    if(!datos.fecha)return mostrarError("Elegí el día.");
+    try{
+      if(editando){await api("/api/movimientos/"+mov.id,{method:"PUT",body:datos});aviso("Cambios guardados.");ir("#lista")}
+      else{const r=await api("/api/movimientos",{method:"POST",body:datos});
+        if(datos.categoria==="Alquiler")INFO.ultimo_alquiler=n;
+        aviso(`Guardado: ${plata(n)}`,()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"}));ir("#inicio")}
+    }catch(e){mostrarError(e.message)}
+  };
+  if(editando)document.getElementById("borrar").onclick=async()=>{
+    if(!confirm("¿Seguro que querés borrar esto?"))return;
+    try{await api("/api/movimientos/"+mov.id,{method:"DELETE"});
+      aviso("Borrado.",()=>api(`/api/movimientos/${mov.id}/restaurar`,{method:"POST"}));ir("#lista")}catch(e){mostrarError(e.message)}
+  };
+}
+
+function nuevaCategoria(tipo,luego){
+  let icono=ICONOS_ELEGIR[0];
+  app.innerHTML=cabecera("Nueva categoría",tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
+    <div class="paso">${tipo==="gasto"?"Para gastos":"Para cobros"}</div>
+    <label for="c-nombre">Nombre</label><input id="c-nombre" placeholder="${tipo==="gasto"?"Ej: Jardinería, Abogado y trámites":"Ej: Venta de algo"}">
+    <label>Elegí un dibujito</label>
+    <div class="filtros" id="iconos">${ICONOS_ELEGIR.map((i,n)=>`<button class="chip ${n?"":"activo"}" data-i="${i}" style="font-size:1.5rem;padding:8px 12px">${i}</button>`).join("")}</div>
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="primario" id="guardar-cat">✔ Crear categoría</button></div></div>`;
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{icono=b.dataset.i;app.querySelectorAll("[data-i]").forEach(x=>x.classList.toggle("activo",x===b))});
+  setTimeout(()=>document.getElementById("c-nombre")?.focus(),50);
+  document.getElementById("guardar-cat").onclick=async()=>{
+    const nombre=document.getElementById("c-nombre").value.trim();if(!nombre)return mostrarError("Escribí el nombre.");
+    try{await api("/api/categorias",{method:"POST",body:{tipo,nombre,icono}});await cargarCats();aviso("Categoría creada.");luego(nombre)}
+    catch(e){mostrarError(e.message)}};
+}
+
+async function gestionarCategorias(tipo){
+  await cargarCats();
+  const cats=catsDe(tipo,true);
+  app.innerHTML=cabecera("Categorías de "+(tipo==="gasto"?"gastos":"cobros"),tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
+    <div class="nota" style="margin-top:0">Las escondidas no aparecen al anotar, pero lo ya anotado no se pierde. Si le cambiás el nombre, se cambia en todo lo anotado.</div>
+    ${cats.map(c=>`<div class="persona" style="cursor:default;flex-wrap:wrap;${c.oculta?"opacity:.55":""}"><div style="font-size:1.5rem">${esc(c.icono)}</div><div class="n">${esc(c.nombre)}${c.oculta?" <small>(escondida)</small>":""}</div>
+      <div style="display:flex;gap:8px;width:100%;padding-left:44px"><button class="chip" data-ren="${c.id}">✏️ Cambiar nombre</button><button class="chip" data-ocu="${c.id}">${c.oculta?"👁 Mostrar":"🙈 Esconder"}</button></div></div>`).join("")}
+    <div class="acciones"><button class="secundario" id="otra" style="min-height:60px;border-style:dashed">➕ Otra categoría</button></div></div>`;
+  app.querySelectorAll("[data-ren]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ren);
+    const n=(prompt("Nuevo nombre:",c.nombre)||"").trim();if(!n||n===c.nombre)return;
+    try{await api("/api/categorias/"+c.id,{method:"PUT",body:{nombre:n}});aviso("Nombre cambiado.");gestionarCategorias(tipo)}catch(e){aviso(e.message)}});
+  app.querySelectorAll("[data-ocu]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ocu);
+    try{await api("/api/categorias/"+c.id,{method:"PUT",body:{oculta:!c.oculta}});gestionarCategorias(tipo)}catch(e){aviso(e.message)}});
+  document.getElementById("otra").onclick=()=>nuevaCategoria(tipo,()=>gestionarCategorias(tipo));
+}
+
+async function enviarMail(anioSel){
+  const c=await api("/api/correo");
+  const anios=[...new Set([INFO.hoy.slice(0,4),anioSel].filter(Boolean))].sort().reverse();
+  let anio=anioSel||INFO.hoy.slice(0,4);
+  if(!c.configurado){
+    app.innerHTML=cabecera("Enviar por mail","#resumen")+`<div class="carta"><h2>📧 Falta configurar el correo</h2>
+      <p>Para enviar mails, primero hay que poner los datos del correo en esta computadora.</p>
+      <p class="nota">Archivo: <b>${esc(c.archivo_config)}</b><br>Ahí hay que completar el usuario de Yahoo y la "contraseña de aplicación".</p>
+      <div class="acciones"><a class="descarga" href="/informe.pdf?anio=${anio}">📄 Mientras tanto, descargar el PDF</a></div></div>`;
+    return;
+  }
+  const otros=c.recientes.filter(x=>x.toLowerCase()!==c.para_predeterminado.toLowerCase());
+  app.innerHTML=cabecera("Enviar por mail","#resumen")+`<div class="carta">
+    <label for="m-para">¿A quién se lo mando?</label>
+    <input id="m-para" type="email" inputmode="email" autocomplete="off" value="${esc(c.para_predeterminado)}">
+    <div class="filtros" style="margin-top:10px">${[c.para_predeterminado,...otros].map(x=>`<button class="chip" data-para="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <label>¿Qué informe?</label>
+    <div class="filtros" id="m-anios">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-anio="${a}">Año ${a}</button>`).join("")}<button class="chip" data-anio="">Todos los años</button></div>
+    <label for="m-msj">Mensaje <small>(opcional)</small></label><input id="m-msj" placeholder="Ej: te paso las cuentas del mes">
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="primario" id="m-enviar">📧 Enviar</button></div>
+    <div class="nota">Se envía desde ${esc(c.desde)}.</div></div>`;
+  app.querySelectorAll("[data-para]").forEach(b=>b.onclick=()=>{document.getElementById("m-para").value=b.dataset.para});
+  app.querySelectorAll("[data-anio]").forEach(b=>b.onclick=()=>{anio=b.dataset.anio;app.querySelectorAll("[data-anio]").forEach(x=>x.classList.toggle("activo",x===b))});
+  const btn=document.getElementById("m-enviar");
+  btn.onclick=async()=>{
+    const para=document.getElementById("m-para").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(para))return mostrarError("Revisá el correo, parece que está mal escrito.");
+    btn.disabled=true;btn.textContent="Enviando… esperá un momento";document.getElementById("error").classList.add("oculto");
+    try{await api("/api/enviar",{method:"POST",body:{para,anio,mensaje:document.getElementById("m-msj").value}});
+      aviso("✅ Enviado a "+para);ir("#resumen")}
+    catch(e){mostrarError(e.message);btn.disabled=false;btn.textContent="📧 Enviar"}};
+}
+
+let filtro={anio:null,tipo:"",buscar:""};
+async function lista(){
+  if(!filtro.anio)filtro.anio=INFO.hoy.slice(0,4);
+  const r=await api("/api/resumen?anio="+filtro.anio);
+  const anios=[...new Set([INFO.hoy.slice(0,4),...r.anios])].sort().reverse();
+  app.innerHTML=cabecera("Lo anotado")+`<div class="carta">
+    <div class="filtros">${anios.map(a=>`<button class="chip ${a===filtro.anio?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    <div class="filtros">${[["","Todo"],["gasto","Gastos"],["ingreso","Cobros"]].map(([v,t])=>`<button class="chip ${v===filtro.tipo?"activo":""}" data-t="${v}">${t}</button>`).join("")}</div>
+    <input id="buscar" placeholder="🔎 Buscar (ej: Riera, OSE…)" value="${esc(filtro.buscar)}">
+    <div class="nota">Tocá cualquier renglón para cambiarlo o borrarlo.</div>
+    <div id="items" style="margin-top:8px"><div class="vacio">Cargando…</div></div></div>`;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{filtro.anio=b.dataset.a;lista()});
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{filtro.tipo=b.dataset.t;lista()});
+  let t=null;document.getElementById("buscar").oninput=e=>{filtro.buscar=e.target.value;clearTimeout(t);t=setTimeout(cargarItems,300)};
+  cargarItems();
+}
+async function cargarItems(){
+  const p=new URLSearchParams({anio:filtro.anio,tipo:filtro.tipo,buscar:filtro.buscar});
+  const movs=await api("/api/movimientos?"+p);const cont=document.getElementById("items");if(!cont)return;
+  if(!movs.length){cont.innerHTML=`<div class="vacio">No hay nada anotado acá.</div>`;return}
+  const total=movs.reduce((s,m)=>s+(m.tipo==="ingreso"?m.monto:-m.monto),0);
+  cont.innerHTML=movs.map(m=>`<div class="item" data-id="${m.id}"><div style="font-size:1.5rem">${ICONOS[m.categoria]||"•"}</div>
+    <div class="izq"><div class="cat-n">${esc(m.categoria)}</div>${m.detalle?`<div class="det">${esc(m.detalle)}</div>`:""}<div class="fecha">${fechaCorta(m.fecha)}${m.factura?" · Fact. "+esc(m.factura):""}</div></div>
+    <div class="m ${m.tipo==="ingreso"?"verde":"rojo"}">${m.tipo==="ingreso"?"+":"−"} ${plata(m.monto)}</div></div>`).join("")
+    +`<div class="nota" style="text-align:right">${movs.length} renglones · Total: <b class="${total<0?"rojo":"verde"}">${plata(total)}</b></div>`;
+  cont.querySelectorAll(".item").forEach(el=>el.onclick=()=>formulario(movs.find(m=>m.id==el.dataset.id)));
+}
+
+let anioResumen=null;
+async function pantallaResumen(){
+  if(!anioResumen)anioResumen=INFO.hoy.slice(0,4);
+  const r=await api("/api/resumen?anio="+anioResumen);
+  const anios=[...new Set([INFO.hoy.slice(0,4),...r.anios])].sort().reverse();
+  const gastos=r.categorias.filter(c=>c.tipo==="gasto");const max=Math.max(1,...gastos.map(c=>c.total));
+  const meses=r.meses.filter(m=>m.ingresos||m.gastos);
+  app.innerHTML=cabecera("Cómo vengo")+`
+  <div class="carta"><div class="filtros">${anios.map(a=>`<button class="chip ${a===anioResumen?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    <div class="totales">
+      <div><div class="et">Entró en ${r.anio}</div><div class="num verde">${plata(r.ingresos)}</div></div>
+      <div><div class="et">Salió</div><div class="num rojo">${plata(r.gastos)}</div></div>
+      <div><div class="et">Quedó</div><div class="num ${r.saldo<0?"rojo":"verde"}">${plata(r.saldo)}</div></div></div></div>
+  <div class="carta" style="background:var(--azul-claro);border-color:transparent"><div class="paso">Desde el principio</div>
+    <div style="font-size:1.05rem">Plata puesta en la casa:</div><div style="font-size:1.7rem;font-weight:800;color:var(--azul)">${plata(r.historico.invertido)}</div>
+    <div class="nota">Se gastó ${plata(r.historico.gastos)} y se cobró ${plata(r.historico.ingresos)} de alquiler.</div></div>
+  <div class="carta"><h2>📄 Descargar</h2><div class="descargas">
+    <a class="descarga" href="/informe.pdf?anio=${r.anio}">📄 Informe ${r.anio} en PDF</a>
+    <a class="descarga csv" href="/informe.pdf">📄 Informe de todos los años en PDF</a>
+    <a class="descarga csv" href="/exportar.csv?anio=${r.anio}">📗 Planilla ${r.anio} para Excel</a>
+    <button class="descarga" style="border:none;cursor:pointer;font-family:inherit;background:var(--verde)" onclick="location.hash='#enviar/${r.anio}'">📧 Enviar el PDF por mail</button>
+    ${navigator.share?`<button class="descarga csv" style="cursor:pointer;font-family:inherit;background:#fff" onclick="compartirPDF('${r.anio}')">📤 Compartir el PDF (WhatsApp, etc.)</button>`:""}</div>
+    <div class="nota">El archivo queda en la carpeta “Descargas”.</div></div>
+  <div class="carta"><h2>Mes a mes</h2>${meses.length?`<table><tr><th>Mes</th><th>Entró</th><th>Salió</th><th>Quedó</th></tr>
+    ${meses.map(m=>`<tr><td>${MESES[m.mes-1]}</td><td class="verde">${plata(m.ingresos)}</td><td class="rojo">${plata(m.gastos)}</td><td class="${m.saldo<0?"rojo":"verde"}"><b>${plata(m.saldo)}</b></td></tr>`).join("")}</table>`:`<div class="vacio">No hay nada anotado en ${r.anio}.</div>`}</div>
+  <div class="carta"><h2>En qué se gastó</h2>${gastos.length?gastos.map(c=>`<div class="barra-fila"><div class="top"><span>${ICONOS[c.categoria]||""} ${esc(c.categoria)}</span><b>${plata(c.total)}</b></div><div class="barra"><div style="width:${c.total/max*100}%"></div></div></div>`).join(""):`<div class="vacio">Sin gastos.</div>`}</div>`;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{anioResumen=b.dataset.a;pantallaResumen()});
+}
+
+const ET={le_di:{di:"Le di",devolvio:"Me devolvió",falta:"me debe",dado:"Le di",dev:"Me devolvió",resta:"Me debe"},
+  me_prestaron:{di:"Me prestaron",devolvio:"Pagué",falta:"me falta pagar",dado:"Me prestaron",dev:"Pagué",resta:"Me falta pagar"}};
+async function prestamos(){
+  const ps=await api("/api/personas");
+  const fila=p=>{const falta=p.dado-p.devuelto,t=ET[p.tipo]||ET.le_di;return `<div class="persona" data-id="${p.id}"><div style="font-size:1.5rem">${p.tipo==="me_prestaron"?"🏦":"👤"}</div><div class="n">${esc(p.nombre)}</div>
+      <div class="s"><b class="${falta>0?"rojo":"verde"}">${plata(falta)}</b><small>${falta>0?t.falta:"al día"}</small></div></div>`};
+  const di=ps.filter(p=>p.tipo!=="me_prestaron"),pedi=ps.filter(p=>p.tipo==="me_prestaron");
+  app.innerHTML=cabecera("Préstamos")+`
+  <div class="carta"><h2>🏦 Préstamos que pedí</h2>${pedi.length?pedi.map(fila).join(""):`<div class="vacio">No hay ninguno.</div>`}</div>
+  <div class="carta"><h2>🤝 Plata que di</h2>${di.length?di.map(fila).join(""):`<div class="vacio">No hay nadie.</div>`}</div>
+  <div class="carta"><label for="nueva">Agregar <small>(nombre de la persona, banco o financiera)</small></label><input id="nueva" placeholder="Ej: BROU, Creditel, Juan">
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="secundario" data-nuevo="me_prestaron" style="flex:1">🏦 Un préstamo que pedí</button></div>
+    <div class="acciones" style="margin-top:12px"><button class="secundario" data-nuevo="le_di" style="flex:1">🤝 Alguien a quien le di plata</button></div></div>`;
+  app.querySelectorAll(".persona").forEach(el=>el.onclick=()=>location.hash="#persona/"+el.dataset.id);
+  app.querySelectorAll("[data-nuevo]").forEach(b=>b.onclick=async()=>{const n=document.getElementById("nueva").value.trim();
+    if(!n)return mostrarError("Primero escribí el nombre.");
+    try{const r=await api("/api/personas",{method:"POST",body:{nombre:n,tipo:b.dataset.nuevo}});location.hash="#persona/"+r.id}catch(e){mostrarError(e.message)}});
+}
+
+async function persona(id){
+  const ps=await api("/api/personas");const p=ps.find(x=>x.id==id);if(!p){location.hash="#prestamos";return}
+  const t=ET[p.tipo]||ET.le_di,pedi=p.tipo==="me_prestaron";
+  const movs=await api("/api/prestamos?persona_id="+id);const falta=p.dado-p.devuelto;
+  app.innerHTML=cabecera(p.nombre,"#prestamos")+`
+  <div class="carta"><div class="paso">${pedi?"Préstamo que pedí":"Plata que di"}</div><div class="totales">
+    <div><div class="et">${t.dado}</div><div class="num ${pedi?"":"rojo"}">${plata(p.dado)}</div></div>
+    <div><div class="et">${t.dev}</div><div class="num ${pedi?"":"verde"}">${plata(p.devuelto)}</div></div>
+    <div><div class="et">${t.resta}</div><div class="num ${falta>0?"rojo":"verde"}">${plata(falta)}</div></div></div>
+    <div class="acciones" style="margin-top:16px"><button class="secundario" id="renombrar" style="min-height:56px">✏️ Cambiar nombre</button><button class="peligro" id="borrar-p" style="min-height:56px">🗑 Borrar</button></div></div>
+  <div class="carta"><h2>Anotar</h2>
+    <label for="p-monto">¿Cuánto?</label><input id="p-monto" class="monto" inputmode="decimal" placeholder="$ 0">
+    <label for="p-fecha">¿Qué día?</label><input id="p-fecha" type="date" value="${INFO.hoy}">
+    <label for="p-det">Nota <small>(opcional${pedi?", ej: cuota 3 de 12":""})</small></label><input id="p-det">
+    <div id="error" class="error oculto"></div>
+    <div class="acciones">${pedi
+      ?`<button class="primario" data-tipo="devolvio">Pagué una cuota</button><button class="secundario" data-tipo="di">Me prestaron más</button>`
+      :`<button class="primario rojo-bg" data-tipo="di">Le di plata</button><button class="primario" data-tipo="devolvio">Me devolvió</button>`}</div></div>
+  <div class="carta"><h2>Historial</h2>${movs.length?movs.map(m=>`<div class="item" data-id="${m.id}"><div class="izq"><div class="cat-n">${t[m.tipo]}</div>${m.detalle?`<div class="det">${esc(m.detalle)}</div>`:""}<div class="fecha">${fechaCorta(m.fecha)}</div></div><div class="m ${(m.tipo==="di")!==pedi?"rojo":"verde"}">${plata(m.monto)}</div></div>`).join(""):`<div class="vacio">Sin movimientos.</div>`}
+    <div class="nota">Tocá un renglón para cambiarlo o borrarlo.</div></div>`;
+  document.getElementById("renombrar").onclick=async()=>{
+    const n=prompt("Nuevo nombre:",p.nombre);if(n===null||!n.trim()||n.trim()===p.nombre)return;
+    try{await api("/api/personas/"+id,{method:"PUT",body:{nombre:n.trim()}});aviso("Nombre cambiado.");persona(id)}catch(e){aviso(e.message)}};
+  document.getElementById("borrar-p").onclick=async()=>{
+    if(!confirm(`¿Borrar "${p.nombre}" con todo su historial?`))return;
+    await api("/api/personas/"+id,{method:"DELETE"});
+    aviso("Borrado.",()=>api(`/api/personas/${id}/restaurar`,{method:"POST"}));location.hash="#prestamos"};
+  app.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=async()=>{
+    const n=leerMonto(document.getElementById("p-monto").value);if(!(n>0))return mostrarError("Escribí cuánto fue.");
+    try{const r=await api("/api/prestamos",{method:"POST",body:{persona_id:+id,tipo:b.dataset.tipo,monto:n,fecha:document.getElementById("p-fecha").value,detalle:document.getElementById("p-det").value}});
+      aviso("Guardado: "+plata(n),()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"}));persona(id)}catch(e){mostrarError(e.message)}});
+  app.querySelectorAll(".item").forEach(el=>el.onclick=()=>editarPrestamo(p,movs.find(m=>m.id==el.dataset.id)));
+}
+
+function editarPrestamo(p,m){
+  const t=ET[p.tipo]||ET.le_di;
+  app.innerHTML=cabecera("Cambiar lo anotado","#persona/"+p.id)+`<div class="carta">
+    <div class="elegida">${p.tipo==="me_prestaron"?"🏦":"👤"} ${esc(p.nombre)}</div>
+    <label for="e-tipo">¿Qué fue?</label><select id="e-tipo"><option value="di" ${m.tipo==="di"?"selected":""}>${t.di}</option><option value="devolvio" ${m.tipo==="devolvio"?"selected":""}>${t.devolvio}</option></select>
+    <label for="e-monto">¿Cuánto?</label><input id="e-monto" class="monto" inputmode="decimal" value="${esc(String(m.monto).replace(".",","))}">
+    <label for="e-fecha">¿Qué día?</label><input id="e-fecha" type="date" value="${esc(m.fecha)}">
+    <label for="e-det">Nota <small>(opcional)</small></label><input id="e-det" value="${esc(m.detalle||"")}">
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="primario" id="guardar">✔ Guardar cambios</button></div>
+    <div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div></div>`;
+  const volver=()=>ir("#persona/"+p.id);
+  document.getElementById("guardar").onclick=async()=>{
+    const n=leerMonto(document.getElementById("e-monto").value);if(!(n>0))return mostrarError("Escribí cuánto fue.");
+    const fecha=document.getElementById("e-fecha").value;if(!fecha)return mostrarError("Elegí el día.");
+    try{await api("/api/prestamos/"+m.id,{method:"PUT",body:{tipo:document.getElementById("e-tipo").value,monto:n,fecha,detalle:document.getElementById("e-det").value}});
+      aviso("Cambios guardados.");volver()}catch(e){mostrarError(e.message)}};
+  document.getElementById("borrar").onclick=async()=>{
+    if(!confirm("¿Seguro que querés borrar esto?"))return;
+    try{await api("/api/prestamos/"+m.id,{method:"DELETE"});
+      aviso("Borrado.",()=>api(`/api/prestamos/${m.id}/restaurar`,{method:"POST"}));volver()}catch(e){mostrarError(e.message)}};
+}
+
+function pantallaLogin(){
+  let correo="";try{correo=localStorage.getItem("correo_hayde")||""}catch(e){}
+  app.innerHTML=`<div style="max-width:420px;margin:8vh auto 0">
+    <div style="text-align:center;font-size:3.5rem">🏡</div>
+    <h1 style="text-align:center;font-size:1.4rem;margin:8px 0 22px">Contabilidad Pan de Azúcar</h1>
+    <div class="carta">
+      <div id="l-correo-box" class="${correo?"oculto":""}"><label for="l-correo">Tu correo</label>
+        <input id="l-correo" type="email" inputmode="email" autocomplete="username" value="${esc(correo)}"></div>
+      <label for="l-pin">${correo?"Hola, Hayde. Poné tu PIN":"PIN"}</label>
+      <input id="l-pin" class="monto" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
+      <div id="error" class="error oculto"></div>
+      <div class="acciones"><button class="primario" id="l-entrar">Entrar</button></div>
+      ${correo?`<div class="nota" style="text-align:center"><a href="#" id="l-otro">Entrar con otro correo</a></div>`:""}
+    </div></div>`;
+  const pin=document.getElementById("l-pin"),btn=document.getElementById("l-entrar");
+  setTimeout(()=>pin.focus(),50);
+  const otro=document.getElementById("l-otro");
+  if(otro)otro.onclick=e=>{e.preventDefault();document.getElementById("l-correo-box").classList.remove("oculto");otro.remove()};
+  const go=async()=>{
+    const c=document.getElementById("l-correo").value.trim(),p=pin.value.trim();
+    if(!c)return mostrarError("Escribí tu correo.");
+    if(!p)return mostrarError("Escribí tu PIN.");
+    btn.disabled=true;btn.textContent="Entrando…";
+    try{await entrar(c,p);try{localStorage.setItem("correo_hayde",c)}catch(e){}INFO=null;render()}
+    catch(e){mostrarError(e.message);btn.disabled=false;btn.textContent="Entrar";pin.value="";pin.focus()}};
+  btn.onclick=go;pin.onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function ir(h){if(location.hash===h)render();else location.hash=h}
+// ---------- navegación
+async function render(){
+  window.scrollTo(0,0);
+  try{
+    if(!(await haySesion()))return pantallaLogin();
+    if(!INFO){app.innerHTML=`<div class="vacio" style="padding-top:30vh">Cargando…</div>`;INFO=await api("/api/info");await cargarCats()}
+    const h=location.hash||"#inicio";
+    if(h==="#gasto")return pantallaCategorias("gasto");
+    if(h==="#cobro")return pantallaCategorias("ingreso");
+    if(h==="#lista")return await lista();
+    if(h==="#resumen")return await pantallaResumen();
+    if(h==="#prestamos")return await prestamos();
+    if(h.startsWith("#enviar"))return await enviarMail(h.split("/")[1]||"");
+    if(h.startsWith("#persona/"))return await persona(h.split("/")[1]);
+    return await inicio();
+  }catch(e){app.innerHTML=`<div class="carta"><div class="error">${esc(e.message)}</div><div class="acciones"><button class="secundario" onclick="location.reload()">Intentar de nuevo</button></div></div>`}
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
