@@ -112,9 +112,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="config.js?v=2"></script>
-<script src="datos.js?v=2"></script>
-<script src="informe.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="datos.js?v=3"></script>
+<script src="informe.js?v=3"></script>
 <script>
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
 let CATS=[];
@@ -255,7 +255,7 @@ async function gestionarCategorias(tipo){
   app.innerHTML=cabecera("Categorías de "+(tipo==="gasto"?"gastos":"cobros"),tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
     <div class="nota" style="margin-top:0">Las escondidas no aparecen al anotar, pero lo ya anotado no se pierde. Si le cambiás el nombre, se cambia en todo lo anotado.</div>
     ${cats.map(c=>`<div class="persona" style="cursor:default;flex-wrap:wrap;${c.oculta?"opacity:.55":""}"><div style="font-size:1.5rem">${esc(c.icono)}</div><div class="n">${esc(c.nombre)}${c.oculta?" <small>(escondida)</small>":""}</div>
-      <div style="display:flex;gap:8px;width:100%;padding-left:44px"><button class="chip" data-ren="${c.id}">✏️ Cambiar nombre</button><button class="chip" data-ocu="${c.id}">${c.oculta?"👁 Mostrar":"🙈 Esconder"}</button></div></div>`).join("")}
+      <div style="display:flex;gap:8px;width:100%;padding-left:44px;flex-wrap:wrap"><button class="chip" data-ren="${c.id}">✏️ Cambiar nombre</button><button class="chip" data-ocu="${c.id}">${c.oculta?"👁 Mostrar":"🙈 Esconder"}</button><button class="chip" data-bor="${c.id}" style="color:var(--rojo)">🗑 Borrar</button></div></div>`).join("")}
     <div class="acciones"><button class="secundario" id="otra" style="min-height:60px;border-style:dashed">➕ Otra categoría</button></div></div>`;
   app.querySelectorAll("[data-ren]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ren);
     const n=(prompt("Nuevo nombre:",c.nombre)||"").trim();if(!n||n===c.nombre)return;
@@ -263,6 +263,7 @@ async function gestionarCategorias(tipo){
   app.querySelectorAll("[data-ocu]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ocu);
     try{await api("/api/categorias/"+c.id,{method:"PUT",body:{oculta:!c.oculta}});gestionarCategorias(tipo)}catch(e){aviso(e.message)}});
   document.getElementById("otra").onclick=()=>nuevaCategoria(tipo,()=>gestionarCategorias(tipo));
+  app.querySelectorAll("[data-bor]").forEach(b=>b.onclick=()=>borrarCategoria(tipo,cats.find(x=>x.id==b.dataset.bor)));
 }
 
 async function enviarMail(anioSel){
@@ -297,6 +298,38 @@ async function enviarMail(anioSel){
     try{await api("/api/enviar",{method:"POST",body:{para,anio,mensaje:document.getElementById("m-msj").value}});
       aviso("✅ Enviado a "+para);ir("#resumen")}
     catch(e){mostrarError(e.message);btn.disabled=false;btn.textContent="📧 Enviar"}};
+}
+
+async function borrarCategoria(tipo,cat){
+  const movs=(await api("/api/movimientos?tipo="+tipo)).filter(m=>m.categoria===cat.nombre);
+  const cosas=tipo==="gasto"?"gastos":"cobros",total=movs.reduce((s,m)=>s+m.monto,0);
+  const hacer=async(body,msg)=>{try{await api(`/api/categorias/${cat.id}/borrar`,{method:"POST",body});await cargarCats();aviso(msg);gestionarCategorias(tipo)}catch(e){mostrarError?mostrarError(e.message):aviso(e.message)}};
+  if(!movs.length){
+    if(!confirm(`¿Borrar la categoría "${cat.nombre}"? No tiene nada anotado.`))return;
+    return hacer({},"Categoría borrada.");
+  }
+  const otras=catsDe(tipo,true).filter(c=>c.id!==cat.id);
+  app.innerHTML=`<header><button class="volver" id="b-volver">← Volver</button><h1>Borrar categoría</h1></header>
+  <div class="carta"><div class="elegida">${esc(cat.icono)} ${esc(cat.nombre)}</div>
+    <p style="margin-bottom:0">Tiene <b>${movs.length} ${movs.length===1?cosas.slice(0,-1):cosas}</b> anotados, por <b>${plata(total)}</b> en total.</p></div>
+  <div class="carta"><h2>Opción 1: pasarlos a otra categoría</h2>
+    <label for="b-destino" style="margin-top:0">¿A cuál?</label>
+    <select id="b-destino">${otras.map(c=>`<option ${c.nombre===(tipo==="gasto"?"Otros gastos":"Otro ingreso")?"selected":""}>${esc(c.nombre)}</option>`).join("")}</select>
+    <div class="acciones"><button class="primario" id="b-mover">Pasarlos y borrar la categoría</button></div>
+    <div class="nota">Lo anotado no se pierde, solo cambia de categoría.</div></div>
+  <div class="carta" style="border-color:var(--rojo)"><h2 style="color:var(--rojo)">Opción 2: borrar todo</h2>
+    <p style="margin-top:0">Se borra la categoría <b>y los ${movs.length} ${cosas}</b>. No se puede deshacer.</p>
+    <div id="error" class="error oculto"></div>
+    <div class="acciones"><button class="primario rojo-bg" id="b-todo">🗑 Borrar categoría y todo lo de adentro</button></div></div>`;
+  document.getElementById("b-volver").onclick=()=>gestionarCategorias(tipo);
+  const mov=document.getElementById("b-mover");
+  if(!otras.length){mov.disabled=true;mov.textContent="No hay otra categoría"}
+  mov.onclick=()=>{const d=document.getElementById("b-destino").value;
+    if(!confirm(`¿Pasar los ${movs.length} ${cosas} a "${d}" y borrar "${cat.nombre}"?`))return;
+    hacer({modo:"mover",destino:d},`Listo: pasaron a "${d}".`)};
+  document.getElementById("b-todo").onclick=()=>{
+    if(!confirm(`Se van a borrar PARA SIEMPRE ${movs.length} ${cosas} por ${plata(total)} y la categoría "${cat.nombre}".\n\n¿Seguro?`))return;
+    hacer({modo:"todo"},"Categoría y lo anotado borrados.")};
 }
 
 let filtro={anio:null,tipo:"",buscar:""};

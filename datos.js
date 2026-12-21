@@ -268,6 +268,27 @@ async function servidor(ruta, op = {}) {
     }
   }
 
+  const mb = p.match(/^\/api\/categorias\/(\d+)\/borrar$/);
+  if (metodo === "POST" && mb) {
+    const cat = S.cats.find((c) => c.id === Number(mb[1]));
+    if (!cat) throw new Error("No se encontró la categoría.");
+    const deEsta = (mv) => mv.tipo === cat.tipo && mv.categoria === cat.nombre;
+    if (b.modo === "mover") {
+      const destino = S.cats.find((c) => c.tipo === cat.tipo && c.nombre === b.destino && c.id !== cat.id);
+      if (!destino) throw new Error("Elegí a qué categoría pasar lo anotado.");
+      await q(sb.from("movimientos").update({ categoria: destino.nombre }).eq("tipo", cat.tipo).eq("categoria", cat.nombre));
+      for (const mv of S.movs) if (deEsta(mv)) mv.categoria = destino.nombre;
+    } else if (b.modo === "todo") {
+      await q(sb.from("movimientos").delete().eq("tipo", cat.tipo).eq("categoria", cat.nombre));
+      S.movs = S.movs.filter((mv) => !deEsta(mv));
+    } else if (S.movs.some(deEsta)) {
+      throw new Error("Esta categoría tiene cosas anotadas.");
+    }
+    await q(sb.from("categorias").delete().eq("id", cat.id));
+    S.cats = S.cats.filter((c) => c.id !== cat.id);
+    return { ok: true };
+  }
+
   if (metodo === "POST" && p === "/api/enviar") return enviarPorMail(b);
 
   throw new Error("Acción no reconocida.");
