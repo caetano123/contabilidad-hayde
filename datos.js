@@ -31,9 +31,10 @@ async function q(promesa) {
 }
 
 async function listar(tabla) {
+  const orden = tabla === "ajustes" ? "clave" : "id";
   let todo = [];
   for (let desde = 0; ; desde += 1000) {
-    const d = await q(sb.from(tabla).select("*").order("id").range(desde, desde + 999));
+    const d = await q(sb.from(tabla).select("*").order(orden).range(desde, desde + 999));
     todo = todo.concat(d);
     if (d.length < 1000) break;
   }
