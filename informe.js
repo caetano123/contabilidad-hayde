@@ -17,6 +17,7 @@ function plataPDF(n) {
 const fechaPDF = (iso) => iso.split("-").reverse().join("/");
 
 async function generarPDF(anio) {
+  if (!window.jspdf) throw new Error("No se cargó la parte que arma el PDF. Cerrá la página, abrila de nuevo y probá otra vez.");
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth(), M = 50;

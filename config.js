@@ -6,8 +6,6 @@ window.CONFIG = {
   SUPABASE_URL: "https://ecpystlqcoaygfddguug.supabase.co",
   SUPABASE_KEY: "sb_publishable_nLNmNg6qyBcAkFpTIW8txg_pmoXOvue",
 
-  // Correo al que se ofrece mandar el PDF (se puede cambiar en la pantalla)
-  CORREO_PREDETERMINADO: "aau613@yahoo.es",
   // Solo para mostrar "Se envía desde ..." (el envío real lo hace la función de Supabase)
   CORREO_REMITENTE: "",
 };

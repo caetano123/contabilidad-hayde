@@ -2,9 +2,22 @@
 // La pantalla llama a api("/api/...") igual que en la versión de PC, y acá se resuelve cada ruta.
 "use strict";
 
-const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true },
-});
+// Si internet está muy lento, corta la espera en vez de dejar la pantalla trabada.
+function fetchConLimite(url, op = {}) {
+  const dir = String(url && url.url ? url.url : url);
+  const c = new AbortController();
+  const reloj = setTimeout(() => c.abort(), dir.includes("/functions/") ? 90000 : 25000);
+  if (op.signal) op.signal.addEventListener("abort", () => c.abort());
+  return fetch(url, { ...op, signal: c.signal }).finally(() => clearTimeout(reloj));
+}
+
+// Si no cargó la librería o config.js, sb queda en null y la pantalla muestra un aviso claro.
+const sb = window.supabase && window.CONFIG
+  ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true },
+      global: { fetch: fetchConLimite },
+    })
+  : null;
 
 const S = { t: 0, movs: [], cats: [], personas: [], prest: [], ajustes: {} };
 
@@ -17,7 +30,12 @@ function errorLindo(e) {
   const m = String((e && (e.message || e.error_description)) || "");
   if (e && e.code === "23505") return new Error("Ya existe uno con ese nombre.");
   if (/jwt|session|not authenticated|refresh token/i.test(m)) return new Error("Se cerró la sesión. Volvé a entrar con tu PIN.");
-  if (/fetch|network|load failed/i.test(m)) return new Error("No hay conexión a internet. Probá de nuevo en un rato.");
+  if (/fetch|network|load failed|abort|timeout|timed out/i.test(m) || (e && [540, 502, 503, 504].includes(e.status))) {
+    S.t = 0; // no se sabe si llegó a guardarse: la próxima vez se vuelve a leer todo
+    return new Error(navigator.onLine === false
+      ? "No hay conexión a internet. Probá de nuevo en un rato."
+      : "No se pudo conectar. Fijate si te anda internet y probá de nuevo. Si internet anda bien, avisale a Caetano.");
+  }
   if (/row-level security|permission/i.test(m)) return new Error("Esta cuenta no tiene permiso para ver las cuentas.");
   console.error(e);
   return new Error("No se pudo completar. Probá de nuevo.");
@@ -26,7 +44,7 @@ function errorLindo(e) {
 async function q(promesa) {
   let r;
   try { r = await promesa; } catch (e) { throw errorLindo(e); }
-  if (r.error) throw errorLindo(r.error);
+  if (r.error) throw errorLindo({ code: r.error.code, message: r.error.message, status: r.status });
   return r.data;
 }
 
@@ -40,6 +58,9 @@ async function listar(tabla) {
   }
   return todo;
 }
+
+// Para comparar sin importar mayúsculas ni tildes ("jardineria" = "Jardinería")
+const simple = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const conMonto = (r) => ({ ...r, monto: Number(r.monto) });
 
@@ -93,8 +114,12 @@ function movimientosFiltrados(f) {
   if (f.anio) l = l.filter((m) => m.fecha.startsWith(f.anio));
   if (f.tipo === "gasto" || f.tipo === "ingreso") l = l.filter((m) => m.tipo === f.tipo);
   if (f.buscar) {
-    const b = f.buscar.toLowerCase();
-    l = l.filter((m) => [m.detalle, m.categoria, m.factura].some((x) => String(x || "").toLowerCase().includes(b)));
+    const palabras = simple(f.buscar).split(/\s+/).filter(Boolean);
+    l = l.filter((m) => {
+      const texto = simple([m.detalle, m.categoria, m.factura].join(" "));
+      const montos = [String(m.monto), String(m.monto).replace(".", ","), m.monto.toLocaleString("es-UY")];
+      return palabras.every((p) => texto.includes(p) || montos.includes(p));
+    });
   }
   return l.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id));
 }
@@ -135,10 +160,56 @@ function personasConTotales() {
   }).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 }
 
+// La categoría del alquiler se reconoce aunque le cambien el nombre.
+function categoriaAlquiler() {
+  const l = S.cats.filter((c) => c.tipo === "ingreso");
+  return l.find((c) => c.id === S.ajustes.categoria_alquiler) || l.find((c) => c.nombre === "Alquiler")
+    || l.find((c) => simple(c.nombre).includes("alquiler")) || null;
+}
+
 function ultimoAlquiler() {
-  const l = vivos(S.movs).filter((m) => m.tipo === "ingreso" && m.categoria === "Alquiler")
+  const cat = categoriaAlquiler();
+  if (!cat) return null;
+  const l = vivos(S.movs).filter((m) => m.tipo === "ingreso" && m.categoria === cat.nombre)
     .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id));
   return l.length ? l[0].monto : null;
+}
+
+// ¿Ya está anotado lo mismo? (evita repetidos si se guardó pero se cortó internet)
+async function movimientoRepetido(d) {
+  await fresco();
+  return vivos(S.movs).find((m) => m.tipo === d.tipo && m.categoria === d.categoria && m.fecha === d.fecha && m.monto === montoValido(d.monto)) || null;
+}
+async function prestamoRepetido(d) {
+  await fresco();
+  return vivos(S.prest).find((x) => x.persona_id === Number(d.persona_id) && x.tipo === d.tipo && x.fecha === d.fecha && x.monto === montoValido(d.monto)) || null;
+}
+
+async function asegurarCategoria(tipo, nombre) {
+  if (S.cats.some((c) => c.tipo === tipo && c.nombre === nombre)) return;
+  S.cats.push(await q(sb.from("categorias").insert({ tipo, nombre, orden: 1000 }).select().single()));
+}
+
+// Los nombres de personas no se pueden repetir ni con las borradas: a la borrada se le cambia el nombre.
+async function liberarNombre(p) {
+  const base = p.nombre.slice(0, 45);
+  let n = 1, nombre;
+  do { nombre = `${base} (anterior${n > 1 ? " " + n : ""})`; n++; }
+  while (S.personas.some((x) => simple(x.nombre) === simple(nombre)));
+  reemplazar(S.personas, await q(sb.from("personas").update({ nombre }).eq("id", p.id).select().single()));
+}
+
+function papelera() {
+  const nuevo = (a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id);
+  const viva = (id) => vivos(S.personas).find((p) => p.id === id);
+  return {
+    movimientos: S.movs.filter((m) => m.borrado).sort(nuevo),
+    // Los de una persona borrada vuelven al recuperar a la persona
+    prestamos: S.prest.filter((x) => x.borrado && viva(x.persona_id)).sort(nuevo)
+      .map((x) => ({ ...x, persona: viva(x.persona_id) })),
+    personas: S.personas.filter((p) => p.borrado)
+      .map((p) => ({ ...p, cosas: vivos(S.prest).filter((x) => x.persona_id === p.id).length })),
+  };
 }
 
 // ---------- rutas
@@ -157,21 +228,30 @@ async function servidor(ruta, op = {}) {
     return [...S.cats].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.orden - b.orden || a.id - b.id);
   if (metodo === "GET" && p === "/api/movimientos") return movimientosFiltrados(qs);
   if (metodo === "GET" && p === "/api/resumen") return resumen(qs.anio || hoyISO().slice(0, 4));
+  if (metodo === "GET" && p === "/api/papelera") return papelera();
   if (metodo === "GET" && p === "/api/personas") return personasConTotales();
   if (metodo === "GET" && p === "/api/prestamos")
     return vivos(S.prest).filter((x) => String(x.persona_id) === String(qs.persona_id))
       .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id));
-  if (metodo === "GET" && p === "/api/correo")
-    return { configurado: true, desde: CONFIG.CORREO_REMITENTE || "el correo configurado",
-             para_predeterminado: CONFIG.CORREO_PREDETERMINADO || "aau613@yahoo.es",
-             recientes: S.ajustes.correos_recientes || [], archivo_config: "" };
+  // El correo de siempre se guarda en la base (no en el código, que es público).
+  // Si todavía no se eligió uno, se ofrece el último que se usó.
+  if (metodo === "GET" && p === "/api/correo") {
+    const recientes = S.ajustes.correos_recientes || [];
+    return { desde: CONFIG.CORREO_REMITENTE || "el correo configurado",
+             fijo: S.ajustes.correo_predeterminado || "",
+             para_predeterminado: S.ajustes.correo_predeterminado || recientes[0] || "", recientes };
+  }
+  if (metodo === "POST" && p === "/api/correo") {
+    const para = txt(b.para, 200);
+    if (!EMAIL_RE.test(para)) throw new Error("El correo no parece válido. Revisá que esté bien escrito.");
+    await q(sb.from("ajustes").upsert({ clave: "correo_predeterminado", valor: para }));
+    S.ajustes.correo_predeterminado = para;
+    return { ok: true };
+  }
 
   if (metodo === "POST" && p === "/api/movimientos") {
     const d = datosMovimiento(b);
-    if (!S.cats.some((c) => c.tipo === d.tipo && c.nombre === d.categoria)) {
-      const c = await q(sb.from("categorias").insert({ tipo: d.tipo, nombre: d.categoria, orden: 1000 }).select().single());
-      S.cats.push(c);
-    }
+    await asegurarCategoria(d.tipo, d.categoria);
     const fila = conMonto(await q(sb.from("movimientos").insert(d).select().single()));
     S.movs.push(fila);
     return { id: fila.id };
@@ -199,8 +279,15 @@ async function servidor(ruta, op = {}) {
     const ex = S.personas.find((x) => x.nombre.toLowerCase() === nombre.toLowerCase());
     if (ex && !ex.borrado) throw new Error("Ese nombre ya está en la lista.");
     if (ex) {
-      reemplazar(S.personas, await q(sb.from("personas").update({ borrado: false, tipo }).eq("id", ex.id).select().single()));
-      return { id: ex.id };
+      const suyas = S.prest.filter((x) => x.persona_id === ex.id), cosas = vivos(suyas).length;
+      if (!suyas.length || b.modo === "recuperar") {
+        // Al recuperar se respeta el tipo de antes: si no, "le di" pasaría a ser "me prestaron"
+        const cambios = suyas.length ? { borrado: false } : { borrado: false, tipo };
+        reemplazar(S.personas, await q(sb.from("personas").update(cambios).eq("id", ex.id).select().single()));
+        return { id: ex.id };
+      }
+      if (cosas && b.modo !== "cero") return { existe: { nombre: ex.nombre, tipo: ex.tipo, cosas } };
+      await liberarNombre(ex);
     }
     const fila = await q(sb.from("personas").insert({ nombre, tipo }).select().single());
     S.personas.push(fila);
@@ -228,11 +315,14 @@ async function servidor(ruta, op = {}) {
       return { ok: true };
     };
     if (metodo === "DELETE" && tabla !== "categorias") return guardar({ borrado: true });
-    if (metodo === "POST" && restaurar && tabla !== "categorias") return guardar({ borrado: false });
+    if (metodo === "POST" && restaurar && tabla !== "categorias") {
+      const fila = cache.find((x) => x.id === id);
+      if (tabla === "movimientos" && fila) await asegurarCategoria(fila.tipo, fila.categoria);
+      return guardar({ borrado: false });
+    }
     if (metodo === "PUT" && tabla === "movimientos") {
       const d = datosMovimiento(b);
-      if (!S.cats.some((c) => c.tipo === d.tipo && c.nombre === d.categoria))
-        S.cats.push(await q(sb.from("categorias").insert({ tipo: d.tipo, nombre: d.categoria, orden: 1000 }).select().single()));
+      await asegurarCategoria(d.tipo, d.categoria);
       return guardar(d);
     }
     if (metodo === "PUT" && tabla === "prestamos") {
@@ -242,8 +332,9 @@ async function servidor(ruta, op = {}) {
     if (metodo === "PUT" && tabla === "personas") {
       const nombre = txt(b.nombre, 60);
       if (!nombre) throw new Error("Falta el nombre.");
-      if (S.personas.some((x) => x.id !== id && x.nombre.toLowerCase() === nombre.toLowerCase()))
-        throw new Error("Ya hay otro con ese nombre.");
+      const otro = S.personas.find((x) => x.id !== id && x.nombre.toLowerCase() === nombre.toLowerCase());
+      if (otro && !otro.borrado) throw new Error("Ya hay otro con ese nombre.");
+      if (otro) await liberarNombre(otro);
       return guardar({ nombre });
     }
     if (metodo === "PUT" && tabla === "categorias") {
@@ -256,6 +347,10 @@ async function servidor(ruta, op = {}) {
         if (nombre !== cat.nombre) {
           if (S.cats.some((c) => c.id !== id && c.tipo === cat.tipo && c.nombre.toLowerCase() === nombre.toLowerCase()))
             throw new Error("Ya hay una categoría con ese nombre.");
+          if (cat === categoriaAlquiler() && S.ajustes.categoria_alquiler !== cat.id) {
+            await q(sb.from("ajustes").upsert({ clave: "categoria_alquiler", valor: cat.id }));
+            S.ajustes.categoria_alquiler = cat.id;
+          }
           await q(sb.from("movimientos").update({ categoria: nombre }).eq("tipo", cat.tipo).eq("categoria", cat.nombre));
           for (const mv of S.movs) if (mv.tipo === cat.tipo && mv.categoria === cat.nombre) mv.categoria = nombre;
           cambios.nombre = nombre;
@@ -281,7 +376,7 @@ async function servidor(ruta, op = {}) {
     } else if (b.modo === "todo") {
       await q(sb.from("movimientos").delete().eq("tipo", cat.tipo).eq("categoria", cat.nombre));
       S.movs = S.movs.filter((mv) => !deEsta(mv));
-    } else if (S.movs.some(deEsta)) {
+    } else if (vivos(S.movs).some(deEsta)) { // lo de la papelera no traba: al recuperarlo se vuelve a crear la categoría
       throw new Error("Esta categoría tiene cosas anotadas.");
     }
     await q(sb.from("categorias").delete().eq("id", cat.id));

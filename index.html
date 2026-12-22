@@ -79,7 +79,7 @@
   .persona .n{flex:1;font-weight:650}
   .persona .s{text-align:right}
   .persona .s small{display:block;color:var(--suave);font-size:.8rem}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:16px 20px;border-radius:18px;display:flex;align-items:center;gap:16px;font-size:1.05rem;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw;z-index:10}
+  .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:24px;background:var(--tinta);color:#fff;padding:16px 20px;border-radius:18px;display:flex;align-items:center;gap:16px;font-size:1.05rem;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw;z-index:10}
   .toast button{background:#fff;color:var(--tinta);border:none;border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer}
   .error{background:var(--rojo-claro);color:var(--rojo);padding:12px 16px;border-radius:14px;margin-top:14px;font-weight:600}
   .nota{color:var(--suave);font-size:.85rem;margin-top:10px}
@@ -97,24 +97,52 @@
   .pin-temblor{animation:temblor .4s}
   @keyframes temblor{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
+  .lectura{text-align:center;min-height:3.2rem;padding-top:8px}
+  .lectura b{display:block;font-size:1.25rem;color:var(--verde)}
+  .lectura span{color:var(--suave);font-size:.95rem}
+  .lectura.mal b{color:var(--rojo);font-size:1.05rem}
+  .aviso-anio{background:var(--ambar-claro);color:var(--ambar);border-radius:14px;padding:12px 16px;margin-bottom:12px;font-weight:600}
+  .velo{position:fixed;inset:0;background:rgba(42,38,34,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30;overflow:auto}
+  .cartel{background:var(--carta);border-radius:22px;padding:24px;max-width:480px;width:100%;margin:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .cartel h2{font-size:1.25rem;margin-bottom:10px;overflow-wrap:anywhere}
+  .cartel p{font-size:1.05rem;margin:0 0 6px;white-space:pre-line;overflow-wrap:anywhere}
+  .cartel-botones{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .cartel-botones button{width:100%;flex:none;font-family:inherit}
+  .espera{background:transparent;z-index:20;transition:background .2s .25s}
+  .espera div{background:var(--tinta);color:#fff;font-size:1.2rem;font-weight:700;padding:20px 28px;border-radius:18px;opacity:0;transition:opacity .2s .25s}
+  .espera.visible{background:rgba(42,38,34,.35)} .espera.visible div{opacity:1}
+  .item.fijo{cursor:default;flex-wrap:wrap}
+  .item.fijo .chip{width:100%;color:var(--verde);border-color:var(--verde);font-weight:650;min-height:52px}
+
   @media (max-width:520px){
     html{font-size:18px}
-    table{font-size:.8rem} th,td{padding:9px 3px}
     .boton-grande{min-height:130px}
-    .totales .num,.mes-actual .num{font-size:1.05rem}
+    /* Totales uno abajo del otro: así entran aunque sean montos grandes */
+    .totales,.mes-actual{grid-template-columns:1fr;gap:6px;text-align:left}
+    .totales>div,.mes-actual>div:not(.vacio):not(.error){display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .totales .et,.mes-actual .et{font-size:1rem}
+    .totales .num,.mes-actual .num{font-size:1.2rem;margin-left:auto}
+    /* Mes a mes: dos renglones por mes en vez de cuatro columnas */
+    table,tbody{display:block} tr:first-child{display:none}
+    tr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--linea)}
+    tr:last-child{border-bottom:none}
+    td{padding:0;border:none;font-size:.95rem} td::before{content:attr(data-et) " ";color:var(--suave);font-weight:400}
+    td:nth-child(1){order:1;font-size:1.05rem;font-weight:650} td:nth-child(4){order:2;font-size:1.05rem;margin-left:auto}
+    tr::after{content:"";order:3;width:100%} td:nth-child(2){order:4} td:nth-child(3){order:5;margin-left:auto}
   }
 </style>
 </head>
 <body>
 <main id="app"></main>
-<div id="toast" class="toast oculto"><span id="toast-texto"></span><button id="toast-boton">Deshacer</button></div>
+<div id="toast" class="toast oculto" role="status" aria-live="polite"><span id="toast-texto"></span><button id="toast-boton">Deshacer</button></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="config.js?v=3"></script>
-<script src="datos.js?v=3"></script>
-<script src="informe.js?v=3"></script>
+<!-- Librerías guardadas acá mismo, con versión fija: supabase-js 2.121.0, jsPDF 2.5.2, jspdf-autotable 3.8.4 -->
+<script src="lib-supabase.js?v=1"></script>
+<script src="lib-jspdf.js?v=1"></script>
+<script src="lib-autotable.js?v=1"></script>
+<script src="config.js?v=4"></script>
+<script src="datos.js?v=4"></script>
+<script src="informe.js?v=4"></script>
 <script>
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
 let CATS=[];
@@ -130,10 +158,76 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function plata(n){const neg=n<0;n=Math.abs(n);let s=n.toLocaleString("es-UY",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});return (neg?"-$\u00a0":"$\u00a0")+s}
 function fechaLinda(iso){const [a,m,d]=iso.split("-");return `${+d} de ${MESES[+m-1].toLowerCase()} de ${a}`}
 function fechaCorta(iso){const [a,m,d]=iso.split("-");return `${d}/${m}/${a}`}
-function leerMonto(t){t=String(t).replace(/[\s$]/g,"");if(!t)return NaN;
-  if(t.includes(",")){t=t.replace(/\./g,"").replace(",",".")}else if(/^\d{1,3}(\.\d{3})+$/.test(t)){t=t.replace(/\./g,"")}
-  return Number(t)}
-const api=(ruta,opciones)=>servidor(ruta,opciones);
+// Entiende 1500 / 1.500 / 1,500 / 1.500,50 / 1,500.50 / "$ 1.500 pesos". Si hay dudas devuelve NaN.
+function leerMonto(t){
+  t=String(t??"").toLowerCase().replace(/pesos?|uyu|\$|\s/g,"").replace(/[.,]$/,"");
+  if(!/^\d[\d.,]*$/.test(t))return NaN;
+  const miles=(x,sep)=>new RegExp(`^\\d{1,3}(\\${sep}\\d{3})+$`).test(x);
+  const p=t.lastIndexOf("."),c=t.lastIndexOf(",");
+  if(p<0&&c<0)return Number(t);
+  if(p>=0&&c>=0){ // están los dos: el último es el de los centésimos
+    const dec=p>c?".":",",mil=p>c?",":".",[ent,cent,...resto]=t.split(dec);
+    if(resto.length||!/^\d{1,2}$/.test(cent)||!miles(ent,mil))return NaN;
+    return Number(ent.split(mil).join("")+"."+cent)}
+  const sep=p>=0?".":",";
+  if(miles(t,sep)&&!t.startsWith("0"))return Number(t.split(sep).join(""));
+  return new RegExp(`^\\d+\\${sep}\\d{1,2}$`).test(t)?Number(t.replace(sep,".")):NaN}
+// El monto en palabras, para que se note si falta o sobra un cero
+function enLetras(n){
+  const U=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"],
+    D=["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"],
+    C=["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+  const un=x=>x.replace(/veintiuno$/,"veintiún").replace(/uno$/,"un");
+  const L=k=>k<30?U[k]:k<100?D[Math.floor(k/10)]+(k%10?" y "+U[k%10]:""):k===100?"cien":k<1000?C[Math.floor(k/100)]+(k%100?" "+L(k%100):"")
+    :k<1e6?(k<2000?"mil":un(L(Math.floor(k/1000)))+" mil")+(k%1000?" "+L(k%1000):"")
+    :(k<2e6?"un millón":un(L(Math.floor(k/1e6)))+" millones")+(k%1e6?" "+L(k%1e6):"");
+  const cent=Math.round(n*100),ent=Math.floor(cent/100),c=cent%100;
+  return (ent===1?"un peso":un(L(ent))+(ent>=1e6&&ent%1e6===0?" de":"")+" pesos")+(c?` con ${c} centésimos`:"")}
+function mostrarLectura(inp){
+  const d=document.createElement("div");d.className="lectura";d.setAttribute("aria-live","polite");inp.after(d);
+  const ver=()=>{const v=inp.value.trim(),n=leerMonto(v);d.classList.toggle("mal",!!v&&!(n>0));
+    d.innerHTML=!v?"":n>0&&n<=1e10?`<b>${plata(n)}</b><span>${enLetras(n)}</span>`:"<b>No entiendo ese número. Escribilo así: 1500</b>"};
+  inp.addEventListener("input",ver);ver();return ver}
+const montoBien=n=>n>0&&n<=1e10;
+// Un monto muy chico casi siempre es un punto o una coma mal puesta
+const montoSeguro=async n=>n>=50||await confirmar("¿El monto está bien?",`Vas a anotar solo ${plata(n)} (${enLetras(n)}).`,"Sí, está bien","No, corregirlo");
+
+// ---------- carteles (en vez de los del navegador, que tienen letra chica)
+let cerrarCartel=()=>{};
+function cartel({titulo,texto="",campo=null,opciones}){
+  cerrarCartel();
+  return new Promise(ok=>{
+    const antes=document.activeElement,v=document.createElement("div");v.className="velo";v.id="cartel";
+    v.innerHTML=`<div class="cartel" role="dialog" aria-modal="true" aria-labelledby="cartel-t"><h2 id="cartel-t">${esc(titulo)}</h2>${texto?`<p>${esc(texto)}</p>`:""}
+      ${campo!==null?`<input id="cartel-campo" aria-labelledby="cartel-t" autocomplete="off" value="${esc(campo)}">`:""}
+      <div class="cartel-botones">${opciones.map((o,i)=>`<button data-i="${i}" class="${o.clase||"secundario"}">${esc(o.texto)}</button>`).join("")}</div></div>`;
+    const inp=v.querySelector("input"),bs=[...v.querySelectorAll("button")];
+    const fin=x=>{cerrarCartel=()=>{};v.remove();if(antes&&antes.isConnected)antes.focus({preventScroll:true});ok(x)};
+    cerrarCartel=()=>fin(null);
+    bs.forEach(b=>b.onclick=()=>{const o=opciones[b.dataset.i];fin(o.valor===null?null:inp?inp.value.trim():o.valor)});
+    v.onkeydown=e=>{e.stopPropagation();
+      if(e.key==="Escape")fin(null);
+      else if(e.key==="Enter"&&e.target===inp){e.preventDefault();bs[0].click()}
+      else if(e.key==="Tab"){const f=[inp,...bs].filter(Boolean),k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
+    document.body.append(v);(inp||bs[bs.length-1]).focus();if(inp)inp.select();
+  })}
+const confirmar=async(titulo,texto,si,no="No, dejarlo como está",peligro=false)=>
+  (await cartel({titulo,texto,opciones:[{texto:si,valor:true,clase:"primario"+(peligro?" rojo-bg":"")},{texto:no,valor:null}]}))===true;
+const pedirTexto=(titulo,campo="")=>cartel({titulo,campo,opciones:[{texto:"✔ Aceptar",valor:true,clase:"primario"},{texto:"Cancelar",valor:null}]});
+
+// Todo lo que guarda pasa por acá: tapa la pantalla mientras tanto, para que no se pueda tocar dos veces.
+async function api(ruta,op){
+  if(!op||!op.method||op.method==="GET")return servidor(ruta,op);
+  const v=document.createElement("div");v.className="velo espera";v.innerHTML=`<div role="status">${ruta==="/api/enviar"?"📧 Enviando… esperá un momento":"Guardando…"}</div>`;
+  document.body.append(v);requestAnimationFrame(()=>v.classList.add("visible"));
+  try{return await servidor(ruta,op)}finally{v.remove()}
+}
+// Un solo toque por vez en cada pantalla (vale también para el Enter y el doble clic)
+let turnoOcupado=-1;
+async function unaVez(fn){
+  const t=turno;if(turnoOcupado===t)return;turnoOcupado=t;
+  try{await fn(()=>t===turno)}catch(e){t===turno?mostrarError(e.message):aviso(e.message)}finally{if(turnoOcupado===t)turnoOcupado=-1}
+}
 let toastTimer=null;
 function aviso(texto,deshacer){
   const t=document.getElementById("toast"),b=document.getElementById("toast-boton");
@@ -145,10 +239,16 @@ function aviso(texto,deshacer){
 function cabecera(titulo,atras="#inicio"){
   return `<header><button class="volver" onclick="ir('${atras}')">← Volver</button><h1>${esc(titulo)}</h1></header>`
 }
-function mostrarError(msg){const e=document.getElementById("error");if(e){e.textContent=msg;e.classList.remove("oculto")}else aviso(msg)}
+function mostrarError(msg){const e=document.getElementById("error");if(e){e.textContent=msg;e.classList.remove("oculto");e.scrollIntoView({block:"nearest"})}else aviso(msg)}
+const ocultarError=()=>{const e=document.getElementById("error");if(e)e.classList.add("oculto")};
+const anioHoy=()=>INFO.hoy.slice(0,4);
+// Los primeros días de enero el año nuevo está vacío: se muestra el último que tenga algo.
+const anioConDatos=anios=>!anios.length||anios.includes(anioHoy())?anioHoy():(anios.find(a=>a<anioHoy())||anios[0]);
+const avisoAnio=(elegido,anio)=>!elegido&&anio!==anioHoy()?`<div class="aviso-anio">En ${anioHoy()} todavía no hay nada anotado. Te muestro ${anio}.</div>`:"";
 
 // ---------- pantallas
 async function inicio(){
+  const t=turno;filtro={anio:null,tipo:"",buscar:""};anioResumen=null;borrador=null;posLista=0;
   const hoy=new Date(INFO.hoy+"T12:00"),anio=hoy.getFullYear(),mes=hoy.getMonth();
   app.innerHTML=`<header><h1>👋 Hola, Hayde</h1><button class="volver" id="salir">🔒 Salir</button></header>
   <div class="carta"><div class="paso">${MESES[mes]} ${anio}</div><div class="mes-actual" id="mes"><div class="vacio" style="grid-column:1/-1">Cargando…</div></div></div>
@@ -159,33 +259,37 @@ async function inicio(){
     <button class="boton-grande b-resumen" onclick="location.hash='#resumen'"><span class="ico">📊</span>Cómo vengo<br>y PDF / mail</button>
     <button class="boton-grande b-prestamos" onclick="location.hash='#prestamos'"><span class="ico">🏦</span>Préstamos</button>
   </div>`;
-  document.getElementById("salir").onclick=async()=>{if(!confirm("¿Cerrar la sesión? Después vas a tener que poner el PIN."))return;await salir();INFO=null;render()};
-  try{const r=await api("/api/resumen?anio="+anio);const m=r.meses[mes];
+  document.getElementById("salir").onclick=async()=>{if(!await confirmar("¿Cerrar la sesión?","Después vas a tener que poner el PIN de nuevo.","Sí, salir","No, quedarme"))return;await salir();INFO=null;render()};
+  try{const r=await api("/api/resumen?anio="+anio);if(t!==turno)return;const m=r.meses[mes];
     document.getElementById("mes").innerHTML=`<div><div class="et">Entró</div><div class="num verde">${plata(m.ingresos)}</div></div>
       <div><div class="et">Salió</div><div class="num rojo">${plata(m.gastos)}</div></div>
       <div><div class="et">Quedó</div><div class="num ${m.saldo<0?"rojo":"verde"}">${plata(m.saldo)}</div></div>`}
-  catch(e){document.getElementById("mes").innerHTML=`<div class="error" style="grid-column:1/-1">${esc(e.message)}</div>`}
+  catch(e){if(t!==turno)return;document.getElementById("mes").innerHTML=`<div class="error" style="grid-column:1/-1">${esc(e.message)}</div>`}
 }
 
 function pantallaCategorias(tipo){
   const cats=catsDe(tipo);
   app.innerHTML=cabecera(tipo==="gasto"?"Anotar un gasto":"Anotar un cobro")+`
   <div class="carta"><div class="paso">Paso 1 de 2</div><h2>${tipo==="gasto"?"¿En qué se gastó?":"¿Qué se cobró?"}</h2>
-  <div class="cats">${cats.map(c=>`<button class="cat" data-c="${esc(c.nombre)}"><span class="ico">${esc(c.icono)}</span>${esc(c.nombre)}</button>`).join("")}
+  <div class="cats">${cats.map(c=>`<button class="cat" data-c="${esc(c.nombre)}" data-id="${c.id}"><span class="ico">${esc(c.icono)}</span>${esc(c.nombre)}</button>`).join("")}
     <button class="cat" id="nueva-cat" style="border-style:dashed;color:var(--azul)"><span class="ico">➕</span>Otra categoría</button></div>
   <div class="acciones"><button class="secundario" id="gestionar" style="min-height:56px">⚙️ Cambiar o esconder categorías</button></div></div>`;
-  app.querySelectorAll(".cat[data-c]").forEach(b=>b.onclick=()=>formulario({tipo,categoria:b.dataset.c}));
-  document.getElementById("nueva-cat").onclick=()=>nuevaCategoria(tipo,nombre=>formulario({tipo,categoria:nombre}));
-  document.getElementById("gestionar").onclick=()=>gestionarCategorias(tipo);
+  app.querySelectorAll(".cat[data-c]").forEach(b=>b.onclick=()=>location.hash="#anotar/"+b.dataset.id);
+  document.getElementById("nueva-cat").onclick=()=>location.hash="#nueva-categoria/"+tipo;
+  document.getElementById("gestionar").onclick=()=>location.hash="#categorias/"+tipo;
 }
 
+let borrador=null; // lo que iba escribiendo, por si vuelve atrás para cambiar la categoría
 function formulario(mov){
   const editando=!!mov.id,tipo=mov.tipo,esGasto=tipo==="gasto";
-  let monto=mov.monto??"",detalle=mov.detalle??"",fecha=mov.fecha||INFO.hoy;
-  if(!editando&&mov.categoria==="Alquiler"){
-    if(INFO.ultimo_alquiler)monto=INFO.ultimo_alquiler;
-    detalle="Alquiler de "+MESES[new Date(INFO.hoy+"T12:00").getMonth()].toLowerCase();
-  }
+  let monto=mov.monto??"",detalle=mov.detalle??"",fecha=mov.fecha||INFO.hoy,factura=mov.factura||"";
+  const alq=categoriaAlquiler(),esAlquiler=!editando&&tipo==="ingreso"&&!!alq&&alq.nombre===mov.categoria;
+  const textoAlquiler=f=>"Alquiler de "+MESES[+f.slice(5,7)-1].toLowerCase();
+  monto=monto===""?"":monto.toLocaleString("es-UY",{maximumFractionDigits:2});
+  const b=!editando&&borrador&&borrador.tipo===tipo?borrador:{};
+  if(b.fecha)fecha=b.fecha;
+  if(esAlquiler){const u=ultimoAlquiler();if(u)monto=u.toLocaleString("es-UY",{maximumFractionDigits:2});detalle=textoAlquiler(fecha)}
+  monto=b.monto??monto;detalle=b.detalle??detalle;factura=b.factura??factura;
   const cats=catsDe(tipo).map(c=>c.nombre);if(mov.categoria&&!cats.includes(mov.categoria))cats.push(mov.categoria);
   app.innerHTML=cabecera(editando?"Cambiar lo anotado":(esGasto?"Anotar un gasto":"Anotar un cobro"),editando?"#lista":(esGasto?"#gasto":"#cobro"))+`
   <div class="carta">
@@ -193,48 +297,52 @@ function formulario(mov){
     ${editando?`<label>Categoría</label><select id="f-cat">${cats.map(c=>`<option ${c===mov.categoria?"selected":""}>${esc(c)}</option>`).join("")}<option value="__nueva__">➕ Otra categoría…</option></select>`
       :`<div class="elegida">${ICONOS[mov.categoria]||""} ${esc(mov.categoria)}</div>`}
     <label for="f-monto">¿Cuánto ${esGasto?"se pagó":"se cobró"}? <small>(en pesos)</small></label>
-    <input id="f-monto" class="monto" inputmode="decimal" autocomplete="off" placeholder="$ 0" value="${monto!==""?esc(String(monto).replace(".",",")):""}">
+    <input id="f-monto" class="monto" inputmode="decimal" autocomplete="off" placeholder="$ 0" value="${esc(monto)}">
     <label for="f-fecha">¿Qué día?</label>
     <input id="f-fecha" type="date" value="${esc(fecha)}">
     <label for="f-det">¿Qué fue? <small>(opcional)</small></label>
     <input id="f-det" value="${esc(detalle)}" placeholder="${esGasto?"Ej: arena y portland":"Ej: alquiler de diciembre"}">
-    ${esGasto?`<label for="f-fac">Número de factura <small>(opcional)</small></label><input id="f-fac" value="${esc(mov.factura||"")}">`:""}
+    ${esGasto?`<label for="f-fac">Número de factura <small>(opcional)</small></label><input id="f-fac" value="${esc(factura)}">`:""}
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario ${esGasto?"rojo-bg":""}" id="guardar">✔ ${editando?"Guardar cambios":"Guardar"}</button></div>
     ${editando?`<div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div>`:""}
   </div>`;
-  const inp=document.getElementById("f-monto");if(!editando)setTimeout(()=>inp.focus(),50);
-  const sel=document.getElementById("f-cat");
-  if(sel)sel.onchange=async()=>{if(sel.value!=="__nueva__")return;
-    const n=(prompt("Nombre de la nueva categoría:")||"").trim();
-    if(!n){sel.value=mov.categoria;return}
-    try{await api("/api/categorias",{method:"POST",body:{tipo,nombre:n,icono:"⭐"}});await cargarCats();
-      const o=document.createElement("option");o.textContent=n;sel.insertBefore(o,sel.lastElementChild);sel.value=n}
-    catch(e){mostrarError(e.message);sel.value=mov.categoria}};
-  document.getElementById("guardar").onclick=async()=>{
+  const $=id=>document.getElementById(id),inp=$("f-monto");mostrarLectura(inp);if(!editando)setTimeout(()=>inp.focus(),50);
+  if(!editando)for(const [id,k] of [["f-monto","monto"],["f-fecha","fecha"],["f-det","detalle"],["f-fac","factura"]])
+    $(id)?.addEventListener("input",e=>{borrador={...(borrador&&borrador.tipo===tipo?borrador:{}),tipo,[k]:e.target.value}});
+  if(esAlquiler)$("f-fecha").addEventListener("input",e=>{if(e.target.value&&/^Alquiler de \p{L}+$/u.test($("f-det").value)&&!(borrador&&borrador.detalle!==undefined))$("f-det").value=textoAlquiler(e.target.value)});
+  const sel=$("f-cat");
+  if(sel)sel.onchange=async()=>{if(sel.value!=="__nueva__")return;sel.value=mov.categoria;
+    const n=await pedirTexto("Nombre de la nueva categoría");if(!n)return;
+    await unaVez(async()=>{await api("/api/categorias",{method:"POST",body:{tipo,nombre:n,icono:"⭐"}});await cargarCats();
+      const o=document.createElement("option");o.textContent=n;sel.insertBefore(o,sel.lastElementChild);sel.value=n})};
+  $("guardar").onclick=()=>unaVez(async sigo=>{
+    ocultarError();
     const n=leerMonto(inp.value);
-    if(!(n>0))return mostrarError("Escribí cuánto fue, por ejemplo 1500.");
-    const datos={tipo,categoria:editando?document.getElementById("f-cat").value:mov.categoria,monto:n,
-      fecha:document.getElementById("f-fecha").value,detalle:document.getElementById("f-det").value,
-      factura:esGasto?document.getElementById("f-fac").value:""};
+    if(!montoBien(n))return mostrarError("Escribí cuánto fue, por ejemplo 1500.");
+    const datos={tipo,categoria:editando?sel.value:mov.categoria,monto:n,
+      fecha:$("f-fecha").value,detalle:$("f-det").value,factura:esGasto?$("f-fac").value:""};
     if(!datos.fecha)return mostrarError("Elegí el día.");
-    try{
-      if(editando){await api("/api/movimientos/"+mov.id,{method:"PUT",body:datos});aviso("Cambios guardados.");ir("#lista")}
-      else{const r=await api("/api/movimientos",{method:"POST",body:datos});
-        if(datos.categoria==="Alquiler")INFO.ultimo_alquiler=n;
-        aviso(`Guardado: ${plata(n)}`,()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"}));ir("#inicio")}
-    }catch(e){mostrarError(e.message)}
-  };
-  if(editando)document.getElementById("borrar").onclick=async()=>{
-    if(!confirm("¿Seguro que querés borrar esto?"))return;
-    try{await api("/api/movimientos/"+mov.id,{method:"DELETE"});
-      aviso("Borrado.",()=>api(`/api/movimientos/${mov.id}/restaurar`,{method:"POST"}));ir("#lista")}catch(e){mostrarError(e.message)}
-  };
+    if(!(editando&&n===mov.monto)&&!await montoSeguro(n))return;
+    if(editando){await api("/api/movimientos/"+mov.id,{method:"PUT",body:datos});aviso("Cambios guardados.");
+      if(filtro.anio)filtro.anio=datos.fecha.slice(0,4);if(sigo())ir("#lista");return}
+    if(await movimientoRepetido(datos)){
+      const que=await cartel({titulo:"Esto ya está anotado",texto:`${datos.categoria}: ${plata(n)}\nel ${fechaLinda(datos.fecha)}.\n\n¿Lo anotás otra vez?`,
+        opciones:[{texto:"No, ya estaba",valor:"no",clase:"primario"},{texto:"Sí, son dos distintos",valor:"si"}]});
+      if(que==="no"){borrador=null;ir("#inicio")}
+      if(que!=="si")return}
+    const r=await api("/api/movimientos",{method:"POST",body:datos});borrador=null;
+    aviso(`✅ Anotaste ${plata(n)} en ${datos.categoria}`,()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"}));if(sigo())ir("#inicio");
+  });
+  if(editando)$("borrar").onclick=()=>unaVez(async sigo=>{
+    if(!await confirmar("¿Borrar esto?",`${mov.categoria}: ${plata(mov.monto)}\n\nSi te arrepentís, lo podés recuperar en “Lo que borré”.`,"🗑 Sí, borrar",undefined,true))return;
+    await api("/api/movimientos/"+mov.id,{method:"DELETE"});
+    aviso("Borrado.",()=>api(`/api/movimientos/${mov.id}/restaurar`,{method:"POST"}));if(sigo())ir("#lista")});
 }
 
-function nuevaCategoria(tipo,luego){
+function nuevaCategoria(tipo,desdeLista){
   let icono=ICONOS_ELEGIR[0];
-  app.innerHTML=cabecera("Nueva categoría",tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
+  app.innerHTML=cabecera("Nueva categoría",desdeLista?"#categorias/"+tipo:tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
     <div class="paso">${tipo==="gasto"?"Para gastos":"Para cobros"}</div>
     <label for="c-nombre">Nombre</label><input id="c-nombre" placeholder="${tipo==="gasto"?"Ej: Jardinería, Abogado y trámites":"Ej: Venta de algo"}">
     <label>Elegí un dibujito</label>
@@ -243,73 +351,68 @@ function nuevaCategoria(tipo,luego){
     <div class="acciones"><button class="primario" id="guardar-cat">✔ Crear categoría</button></div></div>`;
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{icono=b.dataset.i;app.querySelectorAll("[data-i]").forEach(x=>x.classList.toggle("activo",x===b))});
   setTimeout(()=>document.getElementById("c-nombre")?.focus(),50);
-  document.getElementById("guardar-cat").onclick=async()=>{
+  document.getElementById("guardar-cat").onclick=()=>unaVez(async sigo=>{
     const nombre=document.getElementById("c-nombre").value.trim();if(!nombre)return mostrarError("Escribí el nombre.");
-    try{await api("/api/categorias",{method:"POST",body:{tipo,nombre,icono}});await cargarCats();aviso("Categoría creada.");luego(nombre)}
-    catch(e){mostrarError(e.message)}};
+    const r=await api("/api/categorias",{method:"POST",body:{tipo,nombre,icono}});await cargarCats();aviso("Categoría creada.");
+    if(sigo())desdeLista?ir("#categorias/"+tipo):reemplazar_("#anotar/"+r.id)});
 }
 
 async function gestionarCategorias(tipo){
-  await cargarCats();
+  const t=turno;await cargarCats();if(t!==turno)return;
   const cats=catsDe(tipo,true);
   app.innerHTML=cabecera("Categorías de "+(tipo==="gasto"?"gastos":"cobros"),tipo==="gasto"?"#gasto":"#cobro")+`<div class="carta">
     <div class="nota" style="margin-top:0">Las escondidas no aparecen al anotar, pero lo ya anotado no se pierde. Si le cambiás el nombre, se cambia en todo lo anotado.</div>
     ${cats.map(c=>`<div class="persona" style="cursor:default;flex-wrap:wrap;${c.oculta?"opacity:.55":""}"><div style="font-size:1.5rem">${esc(c.icono)}</div><div class="n">${esc(c.nombre)}${c.oculta?" <small>(escondida)</small>":""}</div>
       <div style="display:flex;gap:8px;width:100%;padding-left:44px;flex-wrap:wrap"><button class="chip" data-ren="${c.id}">✏️ Cambiar nombre</button><button class="chip" data-ocu="${c.id}">${c.oculta?"👁 Mostrar":"🙈 Esconder"}</button><button class="chip" data-bor="${c.id}" style="color:var(--rojo)">🗑 Borrar</button></div></div>`).join("")}
     <div class="acciones"><button class="secundario" id="otra" style="min-height:60px;border-style:dashed">➕ Otra categoría</button></div></div>`;
-  app.querySelectorAll("[data-ren]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ren);
-    const n=(prompt("Nuevo nombre:",c.nombre)||"").trim();if(!n||n===c.nombre)return;
-    try{await api("/api/categorias/"+c.id,{method:"PUT",body:{nombre:n}});aviso("Nombre cambiado.");gestionarCategorias(tipo)}catch(e){aviso(e.message)}});
-  app.querySelectorAll("[data-ocu]").forEach(b=>b.onclick=async()=>{const c=cats.find(x=>x.id==b.dataset.ocu);
-    try{await api("/api/categorias/"+c.id,{method:"PUT",body:{oculta:!c.oculta}});gestionarCategorias(tipo)}catch(e){aviso(e.message)}});
-  document.getElementById("otra").onclick=()=>nuevaCategoria(tipo,()=>gestionarCategorias(tipo));
-  app.querySelectorAll("[data-bor]").forEach(b=>b.onclick=()=>borrarCategoria(tipo,cats.find(x=>x.id==b.dataset.bor)));
+  app.querySelectorAll("[data-ren]").forEach(b=>b.onclick=()=>unaVez(async()=>{const c=cats.find(x=>x.id==b.dataset.ren);
+    const n=await pedirTexto("Nuevo nombre",c.nombre);if(!n||n===c.nombre)return;
+    await api("/api/categorias/"+c.id,{method:"PUT",body:{nombre:n}});aviso("Nombre cambiado.");render()}));
+  app.querySelectorAll("[data-ocu]").forEach(b=>b.onclick=()=>unaVez(async()=>{const c=cats.find(x=>x.id==b.dataset.ocu),y=window.scrollY;
+    await api("/api/categorias/"+c.id,{method:"PUT",body:{oculta:!c.oculta}});await gestionarCategorias(tipo);window.scrollTo(0,y)}));
+  document.getElementById("otra").onclick=()=>location.hash=`#nueva-categoria/${tipo}/lista`;
+  app.querySelectorAll("[data-bor]").forEach(b=>b.onclick=()=>unaVez(async()=>{const c=cats.find(x=>x.id==b.dataset.bor);
+    if((await api("/api/movimientos?tipo="+tipo)).some(m=>m.categoria===c.nombre)){location.hash="#borrar-categoria/"+c.id;return}
+    if(!await confirmar(`¿Borrar la categoría “${c.nombre}”?`,"No tiene nada anotado.","🗑 Sí, borrar",undefined,true))return;
+    await api(`/api/categorias/${c.id}/borrar`,{method:"POST",body:{}});await cargarCats();aviso("Categoría borrada.");render()}));
 }
 
 async function enviarMail(anioSel){
-  const c=await api("/api/correo");
-  const anios=[...new Set([INFO.hoy.slice(0,4),anioSel].filter(Boolean))].sort().reverse();
-  let anio=anioSel||INFO.hoy.slice(0,4);
-  if(!c.configurado){
-    app.innerHTML=cabecera("Enviar por mail","#resumen")+`<div class="carta"><h2>📧 Falta configurar el correo</h2>
-      <p>Para enviar mails, primero hay que poner los datos del correo en esta computadora.</p>
-      <p class="nota">Archivo: <b>${esc(c.archivo_config)}</b><br>Ahí hay que completar el usuario de Yahoo y la "contraseña de aplicación".</p>
-      <div class="acciones"><a class="descarga" href="/informe.pdf?anio=${anio}">📄 Mientras tanto, descargar el PDF</a></div></div>`;
-    return;
-  }
-  const otros=c.recientes.filter(x=>x.toLowerCase()!==c.para_predeterminado.toLowerCase());
+  const t=turno,c=await api("/api/correo"),r=await api("/api/resumen");if(t!==turno)return;
+  let anio=anioSel||anioConDatos(r.anios);
+  const anios=[...new Set([anioHoy(),anio,...r.anios])].sort().reverse();
+  const correos=[...new Map([c.para_predeterminado,...c.recientes].filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
   app.innerHTML=cabecera("Enviar por mail","#resumen")+`<div class="carta">
     <label for="m-para">¿A quién se lo mando?</label>
-    <input id="m-para" type="email" inputmode="email" autocomplete="off" value="${esc(c.para_predeterminado)}">
-    <div class="filtros" style="margin-top:10px">${[c.para_predeterminado,...otros].map(x=>`<button class="chip" data-para="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <input id="m-para" type="email" inputmode="email" autocomplete="off" placeholder="nombre@correo.com" value="${esc(c.para_predeterminado)}">
+    <div class="filtros" style="margin-top:10px">${correos.map(x=>`<button class="chip" data-para="${esc(x)}" style="max-width:100%;overflow-wrap:anywhere">${esc(x)}</button>`).join("")}
+      <button class="chip oculto" id="m-fijar" style="color:var(--azul);border-color:var(--azul)">⭐ Que aparezca siempre este</button></div>
     <label>¿Qué informe?</label>
     <div class="filtros" id="m-anios">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-anio="${a}">Año ${a}</button>`).join("")}<button class="chip" data-anio="">Todos los años</button></div>
     <label for="m-msj">Mensaje <small>(opcional)</small></label><input id="m-msj" placeholder="Ej: te paso las cuentas del mes">
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario" id="m-enviar">📧 Enviar</button></div>
     <div class="nota">Se envía desde ${esc(c.desde)}.</div></div>`;
-  app.querySelectorAll("[data-para]").forEach(b=>b.onclick=()=>{document.getElementById("m-para").value=b.dataset.para});
+  const campo=document.getElementById("m-para"),fijar=document.getElementById("m-fijar"),CORREO=/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
+  const verFijar=()=>{const x=campo.value.trim();fijar.classList.toggle("oculto",!CORREO.test(x)||x.toLowerCase()===c.fijo.toLowerCase())};
+  campo.oninput=verFijar;verFijar();
+  fijar.onclick=()=>unaVez(async()=>{const x=campo.value.trim();await api("/api/correo",{method:"POST",body:{para:x}});c.fijo=x;verFijar();aviso("Listo: va a aparecer siempre ese correo.")});
+  app.querySelectorAll("[data-para]").forEach(b=>b.onclick=()=>{campo.value=b.dataset.para;verFijar()});
   app.querySelectorAll("[data-anio]").forEach(b=>b.onclick=()=>{anio=b.dataset.anio;app.querySelectorAll("[data-anio]").forEach(x=>x.classList.toggle("activo",x===b))});
-  const btn=document.getElementById("m-enviar");
-  btn.onclick=async()=>{
-    const para=document.getElementById("m-para").value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(para))return mostrarError("Revisá el correo, parece que está mal escrito.");
-    btn.disabled=true;btn.textContent="Enviando… esperá un momento";document.getElementById("error").classList.add("oculto");
-    try{await api("/api/enviar",{method:"POST",body:{para,anio,mensaje:document.getElementById("m-msj").value}});
-      aviso("✅ Enviado a "+para);ir("#resumen")}
-    catch(e){mostrarError(e.message);btn.disabled=false;btn.textContent="📧 Enviar"}};
+  document.getElementById("m-enviar").onclick=()=>unaVez(async sigo=>{
+    ocultarError();const para=campo.value.trim();
+    if(!CORREO.test(para))return mostrarError("Revisá el correo, parece que está mal escrito.");
+    await api("/api/enviar",{method:"POST",body:{para,anio,mensaje:document.getElementById("m-msj").value}});
+    aviso("✅ Enviado a "+para);if(sigo())ir("#resumen")});
 }
 
-async function borrarCategoria(tipo,cat){
-  const movs=(await api("/api/movimientos?tipo="+tipo)).filter(m=>m.categoria===cat.nombre);
-  const cosas=tipo==="gasto"?"gastos":"cobros",total=movs.reduce((s,m)=>s+m.monto,0);
-  const hacer=async(body,msg)=>{try{await api(`/api/categorias/${cat.id}/borrar`,{method:"POST",body});await cargarCats();aviso(msg);gestionarCategorias(tipo)}catch(e){mostrarError?mostrarError(e.message):aviso(e.message)}};
-  if(!movs.length){
-    if(!confirm(`¿Borrar la categoría "${cat.nombre}"? No tiene nada anotado.`))return;
-    return hacer({},"Categoría borrada.");
-  }
+async function borrarCategoria(cat){
+  const t=turno,tipo=cat.tipo,movs=(await api("/api/movimientos?tipo="+tipo)).filter(m=>m.categoria===cat.nombre);if(t!==turno)return;
+  const cosas=tipo==="gasto"?"gastos":"cobros",total=movs.reduce((s,m)=>s+m.monto,0),lista="#categorias/"+tipo;
+  if(!movs.length)return ir(lista);
+  const hacer=async(body,msg,sigo)=>{await api(`/api/categorias/${cat.id}/borrar`,{method:"POST",body});await cargarCats();aviso(msg);if(sigo())ir(lista)};
   const otras=catsDe(tipo,true).filter(c=>c.id!==cat.id);
-  app.innerHTML=`<header><button class="volver" id="b-volver">← Volver</button><h1>Borrar categoría</h1></header>
+  app.innerHTML=cabecera("Borrar categoría",lista)+`
   <div class="carta"><div class="elegida">${esc(cat.icono)} ${esc(cat.nombre)}</div>
     <p style="margin-bottom:0">Tiene <b>${movs.length} ${movs.length===1?cosas.slice(0,-1):cosas}</b> anotados, por <b>${plata(total)}</b> en total.</p></div>
   <div class="carta"><h2>Opción 1: pasarlos a otra categoría</h2>
@@ -321,56 +424,83 @@ async function borrarCategoria(tipo,cat){
     <p style="margin-top:0">Se borra la categoría <b>y los ${movs.length} ${cosas}</b>. No se puede deshacer.</p>
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario rojo-bg" id="b-todo">🗑 Borrar categoría y todo lo de adentro</button></div></div>`;
-  document.getElementById("b-volver").onclick=()=>gestionarCategorias(tipo);
   const mov=document.getElementById("b-mover");
   if(!otras.length){mov.disabled=true;mov.textContent="No hay otra categoría"}
-  mov.onclick=()=>{const d=document.getElementById("b-destino").value;
-    if(!confirm(`¿Pasar los ${movs.length} ${cosas} a "${d}" y borrar "${cat.nombre}"?`))return;
-    hacer({modo:"mover",destino:d},`Listo: pasaron a "${d}".`)};
-  document.getElementById("b-todo").onclick=()=>{
-    if(!confirm(`Se van a borrar PARA SIEMPRE ${movs.length} ${cosas} por ${plata(total)} y la categoría "${cat.nombre}".\n\n¿Seguro?`))return;
-    hacer({modo:"todo"},"Categoría y lo anotado borrados.")};
+  mov.onclick=()=>unaVez(async sigo=>{const d=document.getElementById("b-destino").value;
+    if(!await confirmar(`¿Pasar todo a “${d}”?`,`Los ${movs.length} ${cosas} pasan a “${d}” y se borra la categoría “${cat.nombre}”.`,"Sí, pasarlos","No, dejar todo como está"))return;
+    await hacer({modo:"mover",destino:d},`Listo: pasaron a “${d}”.`,sigo)});
+  document.getElementById("b-todo").onclick=()=>unaVez(async sigo=>{
+    if(!await confirmar("¿Borrar PARA SIEMPRE?",`Se borran ${movs.length} ${cosas} por ${plata(total)} y la categoría “${cat.nombre}”.\n\nEsto no se puede recuperar.`,"🗑 Sí, borrar todo","No, dejar todo como está",true))return;
+    await hacer({modo:"todo"},"Categoría y lo anotado borrados.",sigo)});
 }
 
-let filtro={anio:null,tipo:"",buscar:""};
+let filtro={anio:null,tipo:"",buscar:""},posLista=0; // anio null = elegirlo solo
 async function lista(){
-  if(!filtro.anio)filtro.anio=INFO.hoy.slice(0,4);
-  const r=await api("/api/resumen?anio="+filtro.anio);
-  const anios=[...new Set([INFO.hoy.slice(0,4),...r.anios])].sort().reverse();
+  const t=turno,r=await api("/api/resumen");if(t!==turno)return;
+  const anio=filtro.anio||anioConDatos(r.anios),anios=[...new Set([anioHoy(),anio,...r.anios])].sort().reverse();
   app.innerHTML=cabecera("Lo anotado")+`<div class="carta">
-    <div class="filtros">${anios.map(a=>`<button class="chip ${a===filtro.anio?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    <div class="filtros" id="anios">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    ${avisoAnio(filtro.anio,anio)}
     <div class="filtros">${[["","Todo"],["gasto","Gastos"],["ingreso","Cobros"]].map(([v,t])=>`<button class="chip ${v===filtro.tipo?"activo":""}" data-t="${v}">${t}</button>`).join("")}</div>
-    <input id="buscar" placeholder="🔎 Buscar (ej: Riera, OSE…)" value="${esc(filtro.buscar)}">
+    <input id="buscar" type="search" aria-label="Buscar" placeholder="🔎 Buscar (ej: OSE)" value="${esc(filtro.buscar)}">
     <div class="nota">Tocá cualquier renglón para cambiarlo o borrarlo.</div>
-    <div id="items" style="margin-top:8px"><div class="vacio">Cargando…</div></div></div>`;
-  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{filtro.anio=b.dataset.a;lista()});
-  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{filtro.tipo=b.dataset.t;lista()});
-  let t=null;document.getElementById("buscar").oninput=e=>{filtro.buscar=e.target.value;clearTimeout(t);t=setTimeout(cargarItems,300)};
-  cargarItems();
+    <div id="items" style="margin-top:8px"><div class="vacio">Cargando…</div></div></div>
+    <button class="secundario" style="width:100%" onclick="location.hash='#papelera'">🗑 Lo que borré</button>`;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{filtro.anio=b.dataset.a;posLista=0;lista()});
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{filtro.tipo=b.dataset.t;posLista=0;lista()});
+  let reloj=null;document.getElementById("buscar").oninput=e=>{filtro.buscar=e.target.value;clearTimeout(reloj);reloj=setTimeout(()=>cargarItems(anio),300)};
+  await cargarItems(anio);if(t===turno&&posLista){window.scrollTo(0,posLista);posLista=0}
 }
-async function cargarItems(){
-  const p=new URLSearchParams({anio:filtro.anio,tipo:filtro.tipo,buscar:filtro.buscar});
-  const movs=await api("/api/movimientos?"+p);const cont=document.getElementById("items");if(!cont)return;
-  if(!movs.length){cont.innerHTML=`<div class="vacio">No hay nada anotado acá.</div>`;return}
+async function cargarItems(anio){
+  const buscar=filtro.buscar.trim(),p=new URLSearchParams({tipo:filtro.tipo,buscar});if(!buscar)p.set("anio",anio);
+  const movs=await api("/api/movimientos?"+p);const cont=document.getElementById("items");if(!cont||buscar!==filtro.buscar.trim())return;
+  document.getElementById("anios").classList.toggle("oculto",!!buscar);
+  const cual=buscar?`<div class="aviso-anio">Buscando “${esc(buscar)}” en todos los años.</div>`:"";
+  if(!movs.length){cont.innerHTML=cual+`<div class="vacio">${buscar?"No encontré nada con eso.":"No hay nada anotado acá."}</div>`;return}
   const total=movs.reduce((s,m)=>s+(m.tipo==="ingreso"?m.monto:-m.monto),0);
-  cont.innerHTML=movs.map(m=>`<div class="item" data-id="${m.id}"><div style="font-size:1.5rem">${ICONOS[m.categoria]||"•"}</div>
+  cont.innerHTML=cual+movs.map(m=>`<div class="item" data-id="${m.id}"><div style="font-size:1.5rem">${ICONOS[m.categoria]||"•"}</div>
     <div class="izq"><div class="cat-n">${esc(m.categoria)}</div>${m.detalle?`<div class="det">${esc(m.detalle)}</div>`:""}<div class="fecha">${fechaCorta(m.fecha)}${m.factura?" · Fact. "+esc(m.factura):""}</div></div>
     <div class="m ${m.tipo==="ingreso"?"verde":"rojo"}">${m.tipo==="ingreso"?"+":"−"} ${plata(m.monto)}</div></div>`).join("")
-    +`<div class="nota" style="text-align:right">${movs.length} renglones · Total: <b class="${total<0?"rojo":"verde"}">${plata(total)}</b></div>`;
-  cont.querySelectorAll(".item").forEach(el=>el.onclick=()=>formulario(movs.find(m=>m.id==el.dataset.id)));
+    +`<div class="nota" style="text-align:right">${movs.length} ${movs.length===1?"renglón":"renglones"} · Total: <b class="${total<0?"rojo":"verde"}">${plata(total)}</b></div>`;
+  cont.querySelectorAll(".item").forEach(el=>el.onclick=()=>{posLista=window.scrollY;location.hash="#editar/"+el.dataset.id});
+}
+
+// ---------- lo que borré
+async function pantallaPapelera(que){
+  const t=turno,p=await api("/api/papelera");if(t!==turno)return;
+  const prest=que==="prestamos";
+  const fila=(ruta,icono,titulo,det,fecha,monto,clase)=>`<div class="item fijo"><div style="font-size:1.5rem">${icono}</div>
+    <div class="izq"><div class="cat-n">${esc(titulo)}</div>${det?`<div class="det">${esc(det)}</div>`:""}${fecha?`<div class="fecha">${fechaCorta(fecha)}</div>`:""}</div>
+    ${monto?`<div class="m ${clase}">${plata(monto)}</div>`:""}<button class="chip" data-rec="${ruta}">↩️ Recuperar</button></div>`;
+  const filas=prest
+    ?[...p.personas.map(x=>fila("personas/"+x.id,x.tipo==="me_prestaron"?"🏦":"👤",x.nombre,x.cosas?`Con ${x.cosas} ${x.cosas===1?"cosa anotada":"cosas anotadas"}`:"Sin nada anotado")),
+      ...p.prestamos.map(x=>fila("prestamos/"+x.id,"↔️",`${x.persona.nombre}: ${ET[x.persona.tipo][x.tipo].toLowerCase()}`,x.detalle,x.fecha,x.monto,""))]
+    :p.movimientos.map(m=>fila("movimientos/"+m.id,esc(ICONOS[m.categoria]),m.categoria,m.detalle,m.fecha,m.monto,m.tipo==="ingreso"?"verde":"rojo"));
+  let ver=40;
+  const pintar=()=>{
+    app.innerHTML=cabecera("Lo que borré",prest?"#prestamos":"#lista")+`<div class="carta">
+      ${filas.length?`<div class="nota" style="margin-top:0">Tocá “Recuperar” y vuelve a su lugar, como estaba.</div>${filas.slice(0,ver).join("")}
+        ${filas.length>ver?`<div class="acciones"><button class="secundario" id="mas">Ver más (quedan ${filas.length-ver})</button></div>`:""}`
+      :`<div class="vacio">No hay nada borrado.</div>`}</div>`;
+    const mas=document.getElementById("mas");if(mas)mas.onclick=()=>{const y=window.scrollY;ver+=40;pintar();window.scrollTo(0,y)};
+    app.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>unaVez(async sigo=>{const y=window.scrollY;
+      await api(`/api/${b.dataset.rec}/restaurar`,{method:"POST"});await cargarCats();aviso("✅ Recuperado.");
+      if(sigo()){await pantallaPapelera(que);window.scrollTo(0,y)}}))};
+  pintar();
 }
 
 let anioResumen=null;
 async function pantallaResumen(){
-  if(!anioResumen)anioResumen=INFO.hoy.slice(0,4);
-  const r=await api("/api/resumen?anio="+anioResumen);
-  const anios=[...new Set([INFO.hoy.slice(0,4),...r.anios])].sort().reverse();
+  const t=turno,anio=anioResumen||anioConDatos((await api("/api/resumen")).anios);
+  const r=await api("/api/resumen?anio="+anio);if(t!==turno)return;
+  const anios=[...new Set([anioHoy(),anio,...r.anios])].sort().reverse();
   const gastos=r.categorias.filter(c=>c.tipo==="gasto");const max=Math.max(1,...gastos.map(c=>c.total));
   const meses=r.meses.filter(m=>m.ingresos||m.gastos);
   app.innerHTML=cabecera("Cómo vengo")+`
-  <div class="carta"><div class="filtros">${anios.map(a=>`<button class="chip ${a===anioResumen?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+  <div class="carta"><div class="filtros">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    ${avisoAnio(anioResumen,anio)}
     <div class="totales">
-      <div><div class="et">Entró en ${r.anio}</div><div class="num verde">${plata(r.ingresos)}</div></div>
+      <div><div class="et">Entró</div><div class="num verde">${plata(r.ingresos)}</div></div>
       <div><div class="et">Salió</div><div class="num rojo">${plata(r.gastos)}</div></div>
       <div><div class="et">Quedó</div><div class="num ${r.saldo<0?"rojo":"verde"}">${plata(r.saldo)}</div></div></div></div>
   <div class="carta" style="background:var(--azul-claro);border-color:transparent"><div class="paso">Desde el principio</div>
@@ -384,7 +514,7 @@ async function pantallaResumen(){
     ${navigator.share?`<button class="descarga csv" style="cursor:pointer;font-family:inherit;background:#fff" onclick="compartirPDF('${r.anio}')">📤 Compartir el PDF (WhatsApp, etc.)</button>`:""}</div>
     <div class="nota">El archivo queda en la carpeta “Descargas”.</div></div>
   <div class="carta"><h2>Mes a mes</h2>${meses.length?`<table><tr><th>Mes</th><th>Entró</th><th>Salió</th><th>Quedó</th></tr>
-    ${meses.map(m=>`<tr><td>${MESES[m.mes-1]}</td><td class="verde">${plata(m.ingresos)}</td><td class="rojo">${plata(m.gastos)}</td><td class="${m.saldo<0?"rojo":"verde"}"><b>${plata(m.saldo)}</b></td></tr>`).join("")}</table>`:`<div class="vacio">No hay nada anotado en ${r.anio}.</div>`}</div>
+    ${meses.map(m=>`<tr><td>${MESES[m.mes-1]}</td><td class="verde" data-et="Entró">${plata(m.ingresos)}</td><td class="rojo" data-et="Salió">${plata(m.gastos)}</td><td class="${m.saldo<0?"rojo":"verde"}"><b>${plata(m.saldo)}</b></td></tr>`).join("")}</table>`:`<div class="vacio">No hay nada anotado en ${r.anio}.</div>`}</div>
   <div class="carta"><h2>En qué se gastó</h2>${gastos.length?gastos.map(c=>`<div class="barra-fila"><div class="top"><span>${ICONOS[c.categoria]||""} ${esc(c.categoria)}</span><b>${plata(c.total)}</b></div><div class="barra"><div style="width:${c.total/max*100}%"></div></div></div>`).join(""):`<div class="vacio">Sin gastos.</div>`}</div>`;
   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{anioResumen=b.dataset.a;pantallaResumen()});
 }
@@ -392,7 +522,7 @@ async function pantallaResumen(){
 const ET={le_di:{di:"Le di",devolvio:"Me devolvió",falta:"me debe",dado:"Le di",dev:"Me devolvió",resta:"Me debe"},
   me_prestaron:{di:"Me prestaron",devolvio:"Pagué",falta:"me falta pagar",dado:"Me prestaron",dev:"Pagué",resta:"Me falta pagar"}};
 async function prestamos(){
-  const ps=await api("/api/personas");
+  const t0=turno,ps=await api("/api/personas");if(t0!==turno)return;
   const fila=p=>{const falta=p.dado-p.devuelto,t=ET[p.tipo]||ET.le_di;return `<div class="persona" data-id="${p.id}"><div style="font-size:1.5rem">${p.tipo==="me_prestaron"?"🏦":"👤"}</div><div class="n">${esc(p.nombre)}</div>
       <div class="s"><b class="${falta>0?"rojo":"verde"}">${plata(falta)}</b><small>${falta>0?t.falta:"al día"}</small></div></div>`};
   const di=ps.filter(p=>p.tipo!=="me_prestaron"),pedi=ps.filter(p=>p.tipo==="me_prestaron");
@@ -402,17 +532,24 @@ async function prestamos(){
   <div class="carta"><label for="nueva">Agregar <small>(nombre de la persona, banco o financiera)</small></label><input id="nueva" placeholder="Ej: BROU, Creditel, Juan">
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="secundario" data-nuevo="me_prestaron" style="flex:1">🏦 Un préstamo que pedí</button></div>
-    <div class="acciones" style="margin-top:12px"><button class="secundario" data-nuevo="le_di" style="flex:1">🤝 Alguien a quien le di plata</button></div></div>`;
+    <div class="acciones" style="margin-top:12px"><button class="secundario" data-nuevo="le_di" style="flex:1">🤝 Alguien a quien le di plata</button></div></div>
+  <button class="secundario" style="width:100%" onclick="location.hash='#papelera/prestamos'">🗑 Lo que borré</button>`;
   app.querySelectorAll(".persona").forEach(el=>el.onclick=()=>location.hash="#persona/"+el.dataset.id);
-  app.querySelectorAll("[data-nuevo]").forEach(b=>b.onclick=async()=>{const n=document.getElementById("nueva").value.trim();
-    if(!n)return mostrarError("Primero escribí el nombre.");
-    try{const r=await api("/api/personas",{method:"POST",body:{nombre:n,tipo:b.dataset.nuevo}});location.hash="#persona/"+r.id}catch(e){mostrarError(e.message)}});
+  app.querySelectorAll("[data-nuevo]").forEach(b=>b.onclick=()=>unaVez(async sigo=>{ocultarError();const nombre=document.getElementById("nueva").value.trim();
+    if(!nombre)return mostrarError("Primero escribí el nombre.");
+    const crear=modo=>api("/api/personas",{method:"POST",body:{nombre,tipo:b.dataset.nuevo,modo}});
+    let r=await crear();
+    if(r.existe){const x=r.existe;
+      const modo=await cartel({titulo:`Ya tuviste a “${x.nombre}”`,texto:`Lo habías borrado. Estaba en “${x.tipo==="me_prestaron"?"Préstamos que pedí":"Plata que di"}”, con ${x.cosas} ${x.cosas===1?"cosa anotada":"cosas anotadas"}.`,
+        opciones:[{texto:"↩️ Recuperarlo con lo que tenía",valor:"recuperar",clase:"primario"},{texto:"Empezar de cero",valor:"cero"},{texto:"Cancelar",valor:null}]});
+      if(!modo)return;r=await crear(modo)}
+    if(sigo())location.hash="#persona/"+r.id}));
 }
 
 async function persona(id){
-  const ps=await api("/api/personas");const p=ps.find(x=>x.id==id);if(!p){location.hash="#prestamos";return}
+  const t0=turno,ps=await api("/api/personas");const p=ps.find(x=>x.id==id);if(t0!==turno)return;if(!p)return ir("#prestamos");
   const t=ET[p.tipo]||ET.le_di,pedi=p.tipo==="me_prestaron";
-  const movs=await api("/api/prestamos?persona_id="+id);const falta=p.dado-p.devuelto;
+  const movs=await api("/api/prestamos?persona_id="+id);if(t0!==turno)return;const falta=p.dado-p.devuelto;
   app.innerHTML=cabecera(p.nombre,"#prestamos")+`
   <div class="carta"><div class="paso">${pedi?"Préstamo que pedí":"Plata que di"}</div><div class="totales">
     <div><div class="et">${t.dado}</div><div class="num ${pedi?"":"rojo"}">${plata(p.dado)}</div></div>
@@ -429,18 +566,27 @@ async function persona(id){
       :`<button class="primario rojo-bg" data-tipo="di">Le di plata</button><button class="primario" data-tipo="devolvio">Me devolvió</button>`}</div></div>
   <div class="carta"><h2>Historial</h2>${movs.length?movs.map(m=>`<div class="item" data-id="${m.id}"><div class="izq"><div class="cat-n">${t[m.tipo]}</div>${m.detalle?`<div class="det">${esc(m.detalle)}</div>`:""}<div class="fecha">${fechaCorta(m.fecha)}</div></div><div class="m ${(m.tipo==="di")!==pedi?"rojo":"verde"}">${plata(m.monto)}</div></div>`).join(""):`<div class="vacio">Sin movimientos.</div>`}
     <div class="nota">Tocá un renglón para cambiarlo o borrarlo.</div></div>`;
-  document.getElementById("renombrar").onclick=async()=>{
-    const n=prompt("Nuevo nombre:",p.nombre);if(n===null||!n.trim()||n.trim()===p.nombre)return;
-    try{await api("/api/personas/"+id,{method:"PUT",body:{nombre:n.trim()}});aviso("Nombre cambiado.");persona(id)}catch(e){aviso(e.message)}};
-  document.getElementById("borrar-p").onclick=async()=>{
-    if(!confirm(`¿Borrar "${p.nombre}" con todo su historial?`))return;
+  mostrarLectura(document.getElementById("p-monto"));
+  document.getElementById("renombrar").onclick=()=>unaVez(async()=>{
+    const n=await pedirTexto("Nuevo nombre",p.nombre);if(!n||n===p.nombre)return;
+    await api("/api/personas/"+id,{method:"PUT",body:{nombre:n}});aviso("Nombre cambiado.");render()});
+  document.getElementById("borrar-p").onclick=()=>unaVez(async sigo=>{
+    if(!await confirmar(`¿Borrar “${p.nombre}”?`,"Se borra con todo su historial.\n\nSi te arrepentís, lo podés recuperar en “Lo que borré”.","🗑 Sí, borrar",undefined,true))return;
     await api("/api/personas/"+id,{method:"DELETE"});
-    aviso("Borrado.",()=>api(`/api/personas/${id}/restaurar`,{method:"POST"}));location.hash="#prestamos"};
-  app.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=async()=>{
-    const n=leerMonto(document.getElementById("p-monto").value);if(!(n>0))return mostrarError("Escribí cuánto fue.");
-    try{const r=await api("/api/prestamos",{method:"POST",body:{persona_id:+id,tipo:b.dataset.tipo,monto:n,fecha:document.getElementById("p-fecha").value,detalle:document.getElementById("p-det").value}});
-      aviso("Guardado: "+plata(n),()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"}));persona(id)}catch(e){mostrarError(e.message)}});
-  app.querySelectorAll(".item").forEach(el=>el.onclick=()=>editarPrestamo(p,movs.find(m=>m.id==el.dataset.id)));
+    aviso("Borrado.",()=>api(`/api/personas/${id}/restaurar`,{method:"POST"}));if(sigo())ir("#prestamos")});
+  app.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>unaVez(async sigo=>{
+    ocultarError();const n=leerMonto(document.getElementById("p-monto").value);if(!montoBien(n))return mostrarError("Escribí cuánto fue.");
+    const d={persona_id:+id,tipo:b.dataset.tipo,monto:n,fecha:document.getElementById("p-fecha").value,detalle:document.getElementById("p-det").value};
+    if(!d.fecha)return mostrarError("Elegí el día.");
+    if(!await montoSeguro(n))return;
+    if(await prestamoRepetido(d)){
+      const que=await cartel({titulo:"Esto ya está anotado",texto:`${t[d.tipo]}: ${plata(n)}\nel ${fechaLinda(d.fecha)}.\n\n¿Lo anotás otra vez?`,
+        opciones:[{texto:"No, ya estaba",valor:"no",clase:"primario"},{texto:"Sí, son dos distintos",valor:"si"}]});
+      if(que==="no")render();
+      if(que!=="si")return}
+    const r=await api("/api/prestamos",{method:"POST",body:d});
+    aviso(`✅ ${t[d.tipo]}: ${plata(n)}`,()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"}));if(sigo())render()}));
+  app.querySelectorAll(".item").forEach(el=>el.onclick=()=>location.hash="#editar-prestamo/"+el.dataset.id);
 }
 
 function editarPrestamo(p,m){
@@ -448,22 +594,24 @@ function editarPrestamo(p,m){
   app.innerHTML=cabecera("Cambiar lo anotado","#persona/"+p.id)+`<div class="carta">
     <div class="elegida">${p.tipo==="me_prestaron"?"🏦":"👤"} ${esc(p.nombre)}</div>
     <label for="e-tipo">¿Qué fue?</label><select id="e-tipo"><option value="di" ${m.tipo==="di"?"selected":""}>${t.di}</option><option value="devolvio" ${m.tipo==="devolvio"?"selected":""}>${t.devolvio}</option></select>
-    <label for="e-monto">¿Cuánto?</label><input id="e-monto" class="monto" inputmode="decimal" value="${esc(String(m.monto).replace(".",","))}">
+    <label for="e-monto">¿Cuánto?</label><input id="e-monto" class="monto" inputmode="decimal" autocomplete="off" value="${esc(m.monto.toLocaleString("es-UY",{maximumFractionDigits:2}))}">
     <label for="e-fecha">¿Qué día?</label><input id="e-fecha" type="date" value="${esc(m.fecha)}">
     <label for="e-det">Nota <small>(opcional)</small></label><input id="e-det" value="${esc(m.detalle||"")}">
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario" id="guardar">✔ Guardar cambios</button></div>
     <div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div></div>`;
   const volver=()=>ir("#persona/"+p.id);
-  document.getElementById("guardar").onclick=async()=>{
-    const n=leerMonto(document.getElementById("e-monto").value);if(!(n>0))return mostrarError("Escribí cuánto fue.");
+  mostrarLectura(document.getElementById("e-monto"));
+  document.getElementById("guardar").onclick=()=>unaVez(async sigo=>{
+    ocultarError();const n=leerMonto(document.getElementById("e-monto").value);if(!montoBien(n))return mostrarError("Escribí cuánto fue.");
     const fecha=document.getElementById("e-fecha").value;if(!fecha)return mostrarError("Elegí el día.");
-    try{await api("/api/prestamos/"+m.id,{method:"PUT",body:{tipo:document.getElementById("e-tipo").value,monto:n,fecha,detalle:document.getElementById("e-det").value}});
-      aviso("Cambios guardados.");volver()}catch(e){mostrarError(e.message)}};
-  document.getElementById("borrar").onclick=async()=>{
-    if(!confirm("¿Seguro que querés borrar esto?"))return;
-    try{await api("/api/prestamos/"+m.id,{method:"DELETE"});
-      aviso("Borrado.",()=>api(`/api/prestamos/${m.id}/restaurar`,{method:"POST"}));volver()}catch(e){mostrarError(e.message)}};
+    if(n!==m.monto&&!await montoSeguro(n))return;
+    await api("/api/prestamos/"+m.id,{method:"PUT",body:{tipo:document.getElementById("e-tipo").value,monto:n,fecha,detalle:document.getElementById("e-det").value}});
+    aviso("Cambios guardados.");if(sigo())volver()});
+  document.getElementById("borrar").onclick=()=>unaVez(async sigo=>{
+    if(!await confirmar("¿Borrar esto?",`${t[m.tipo]}: ${plata(m.monto)}\n\nSi te arrepentís, lo podés recuperar en “Lo que borré”.`,"🗑 Sí, borrar",undefined,true))return;
+    await api("/api/prestamos/"+m.id,{method:"DELETE"});
+    aviso("Borrado.",()=>api(`/api/prestamos/${m.id}/restaurar`,{method:"POST"}));if(sigo())volver()});
 }
 
 function pantallaLogin(){
@@ -516,25 +664,62 @@ function pantallaLogin(){
   dibujar();
 }
 
-function ir(h){if(location.hash===h)render();else location.hash=h}
 // ---------- navegación
-async function render(){
-  window.scrollTo(0,0);
-  try{
-    if(!(await haySesion()))return pantallaLogin();
-    if(!INFO){app.innerHTML=`<div class="vacio" style="padding-top:30vh">Cargando…</div>`;INFO=await api("/api/info");await cargarCats()}
-    const h=location.hash||"#inicio";
-    if(h==="#gasto")return pantallaCategorias("gasto");
-    if(h==="#cobro")return pantallaCategorias("ingreso");
-    if(h==="#lista")return await lista();
-    if(h==="#resumen")return await pantallaResumen();
-    if(h==="#prestamos")return await prestamos();
-    if(h.startsWith("#enviar"))return await enviarMail(h.split("/")[1]||"");
-    if(h.startsWith("#persona/"))return await persona(h.split("/")[1]);
-    return await inicio();
-  }catch(e){app.innerHTML=`<div class="carta"><div class="error">${esc(e.message)}</div><div class="acciones"><button class="secundario" onclick="location.reload()">Intentar de nuevo</button></div></div>`}
+// Cada pantalla tiene su dirección (#...), así el botón "atrás" del celular vuelve un solo paso.
+// "camino" recuerda por dónde se pasó: ir() vuelve de verdad para atrás en vez de sumar pasos.
+const hashActual=()=>location.hash||"#inicio";
+let camino=[hashActual()],paso=0;
+const guardarCamino=()=>{try{sessionStorage.setItem("camino",JSON.stringify(camino))}catch(e){}};
+try{const g=JSON.parse(sessionStorage.getItem("camino")),i=history.state&&history.state.i;if(g&&g[i]===hashActual()){camino=g;paso=i}}catch(e){}
+history.replaceState({i:paso},"");
+function reemplazar_(h){history.replaceState({i:paso},"",h);camino[paso]=h;guardarCamino();render()}
+function ir(h){
+  if(hashActual()===h)return render();
+  for(let j=paso-1;j>=0;j--)if(camino[j]===h)return history.go(j-paso);
+  reemplazar_(h);
 }
-window.addEventListener("hashchange",render);
+window.addEventListener("hashchange",()=>{
+  const i=history.state&&history.state.i;
+  if(Number.isInteger(i))paso=i;else{paso++;camino.length=paso;history.replaceState({i:paso},"")}
+  camino[paso]=hashActual();guardarCamino();render();
+});
+
+let turno=0; // sube con cada pantalla: si una respuesta llega tarde, no pisa la pantalla nueva
+async function render(){
+  const t=++turno;cerrarCartel();window.scrollTo(0,0);
+  const cargando=`<div class="vacio" style="padding-top:30vh;font-size:1.2rem">Cargando…</div>`;
+  const lento=setTimeout(()=>{if(t===turno)app.innerHTML=cargando},400);
+  try{
+    if(!window.CONFIG||typeof servidor!=="function"||!sb)throw new Error("La página no se cargó completa. Fijate si te anda internet y tocá “Intentar de nuevo”.");
+    const sesion=await haySesion();if(t!==turno)return;
+    if(!sesion){clearTimeout(lento);return pantallaLogin()}
+    if(!INFO){await api("/api/info");await cargarCats();INFO={get hoy(){return hoyISO()}}}
+    const [ruta,a="",b=""]=hashActual().slice(1).split("/");
+    if(["anotar","editar","editar-prestamo","enviar"].includes(ruta))document.getElementById("toast").classList.add("oculto"); // que no tape el botón Guardar
+    if(!["inicio","gasto","cobro","nueva-categoria"].includes(ruta))await fresco();
+    clearTimeout(lento);if(t!==turno)return;
+    const cat=CATS.find(c=>c.id==a),tipo=a==="ingreso"?"ingreso":"gasto";
+    if(ruta==="gasto")return pantallaCategorias("gasto");
+    if(ruta==="cobro")return pantallaCategorias("ingreso");
+    if(ruta==="anotar")return cat?formulario({tipo:cat.tipo,categoria:cat.nombre}):ir("#inicio");
+    if(ruta==="editar"){const m=(await api("/api/movimientos")).find(x=>x.id==a);if(t!==turno)return;return m?formulario(m):ir("#lista")}
+    if(ruta==="nueva-categoria")return nuevaCategoria(tipo,b==="lista");
+    if(ruta==="categorias")return await gestionarCategorias(tipo);
+    if(ruta==="borrar-categoria")return cat?await borrarCategoria(cat):ir("#inicio");
+    if(ruta==="lista")return await lista();
+    if(ruta==="papelera")return await pantallaPapelera(a);
+    if(ruta==="resumen")return await pantallaResumen();
+    if(ruta==="prestamos")return await prestamos();
+    if(ruta==="enviar")return await enviarMail(a);
+    if(ruta==="persona")return await persona(a);
+    if(ruta==="editar-prestamo"){const m=vivos(S.prest).find(x=>x.id==a),p=m&&(await api("/api/personas")).find(x=>x.id===m.persona_id);
+      if(t!==turno)return;return p?editarPrestamo(p,m):ir("#prestamos")}
+    return await inicio();
+  }catch(e){if(t!==turno)return;app.innerHTML=`<div class="carta"><div class="error">${esc(e.message)}</div><div class="acciones"><button class="secundario" onclick="location.reload()">Intentar de nuevo</button></div></div>`}
+  finally{clearTimeout(lento)}
+}
+// Si la página quedó abierta de otro día, al volver a mirarla se actualiza el inicio.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&INFO&&document.getElementById("mes"))render()});
 render();
 </script>
 </body>
