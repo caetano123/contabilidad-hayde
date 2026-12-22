@@ -74,8 +74,11 @@ async function cargarTodo() {
   S.t = Date.now();
 }
 
+let cargando = null; // si dos pantallas piden los datos a la vez, se leen una sola vez
 async function fresco() {
-  if (Date.now() - S.t > 20000) await cargarTodo();
+  if (Date.now() - S.t <= 20000) return;
+  cargando = cargando || cargarTodo().finally(() => { cargando = null; });
+  await cargando;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) S.t = 0; });
 
@@ -175,6 +178,69 @@ function ultimoAlquiler() {
   return l.length ? l[0].monto : null;
 }
 
+// ---------- ayudas para anotar
+const MESES_MIN = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre",
+  "octubre", "noviembre", "diciembre"];
+const isoDe = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const diasAntes = (iso, n) => { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() - n); return isoDe(d); };
+const sumarMeses = (ym, n) => { const [a, m] = ym.split("-").map(Number); return isoDe(new Date(a, m - 1 + n, 1, 12)).slice(0, 7); };
+const MES_RE = /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/gi;
+const mesesNombrados = (t) => [...new Set((String(t || "").match(MES_RE) || [])
+  .map((x) => MESES_MIN.indexOf(x.toLowerCase().replace("septiembre", "setiembre"))))];
+
+// ¿Falta anotar el alquiler? Devuelve "2026-12", o null si no hay nada que avisar.
+// Un alquiler cuenta para el mes que nombra el detalle ("Alquiler de noviembre") y, si no nombra ninguno, para el de la fecha.
+function alquilerQueFalta() {
+  const cat = categoriaAlquiler();
+  if (!cat || cat.oculta) return null;
+  const hoy = hoyISO(), ym = hoy.slice(0, 7);
+  const cobros = vivos(S.movs).filter((m) => m.tipo === "ingreso" && m.categoria === cat.nombre && m.fecha <= hoy)
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id));
+  // Sin alquileres en los últimos 100 días, la casa no está alquilada: no se molesta
+  if (!cobros.length || cobros[0].fecha < diasAntes(hoy, 100)) return null;
+  const cubiertos = new Set();
+  for (const c of cobros) {
+    const mc = c.fecha.slice(0, 7), nombrados = mesesNombrados(c.detalle);
+    if (!nombrados.length) { cubiertos.add(mc); continue; }
+    for (const i of nombrados) // el mes nombrado más cercano a la fecha en que se cobró
+      cubiertos.add([0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, 6].map((n) => sumarMeses(mc, n)).find((x) => Number(x.slice(5)) === i + 1));
+  }
+  const omitidos = S.ajustes.alquiler_omitido || [];
+  const falta = (x) => !cubiertos.has(x) && !omitidos.includes(x);
+  const anterior = sumarMeses(ym, -1);
+  if (cobros.some((c) => c.fecha.slice(0, 7) < anterior) && falta(anterior)) return anterior;
+  // El de este mes se avisa desde el día en que se suele cobrar
+  const dia = Math.min(10, Number(cobros[0].fecha.slice(8)));
+  return Number(hoy.slice(8)) >= dia && falta(ym) ? ym : null;
+}
+
+// Gastos que se repiten mes a mes, sacados de lo que ya está anotado. No hay que configurar nada.
+function loDeSiempre() {
+  const hoy = hoyISO(), ym = hoy.slice(0, 7), desde = diasAntes(hoy, 190), reciente = diasAntes(hoy, 100);
+  const molde = (t) => simple(t).replace(/\(fecha aproximada\)/g, "").replace(MES_RE, "{mes}").replace(/\b20\d\d\b/g, "{año}").replace(/\s+/g, " ").trim();
+  const mesesDe = (l) => new Set(l.map((m) => m.fecha.slice(0, 7)));
+  const juntar = (l, f) => l.reduce((o, m) => { (o[f(m)] = o[f(m)] || []).push(m); return o; }, {});
+  const nuevos = vivos(S.movs).filter((m) => m.tipo === "gasto" && m.fecha >= desde && m.fecha <= hoy)
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.id - a.id));
+  const grupos = [];
+  for (const cat of S.cats.filter((c) => c.tipo === "gasto" && !c.oculta)) {
+    const l = nuevos.filter((m) => m.categoria === cat.nombre);
+    const porDetalle = Object.values(juntar(l, (m) => molde(m.detalle)));
+    // Como OSE o UTE: más o menos una vez por mes, aunque el detalle cambie. Si no, tiene que repetirse el mismo detalle.
+    if (l.length / mesesDe(l).size <= 1.5) grupos.push({ cat, l, detalle: (porDetalle.find((x) => x.length > 1 && molde(x[0].detalle)) || [])[0] });
+    else for (const x of porDetalle) if (molde(x[0].detalle)) grupos.push({ cat, l: x, detalle: x[0] });
+  }
+  return grupos.filter((g) => mesesDe(g.l).size >= 2 && g.l[0].fecha >= reciente)
+    .sort((a, b) => mesesDe(b.l).size - mesesDe(a.l).size || (a.l[0].fecha < b.l[0].fecha ? 1 : -1)).slice(0, 4)
+    .map((g) => {
+      let detalle = g.detalle ? g.detalle.detalle.replace(/\s*\(fecha aproximada\)/gi, "") : "";
+      const nombrados = mesesNombrados(detalle);
+      if (nombrados.length === 1) detalle = detalle.replace(MES_RE, MESES_MIN[Number(ym.slice(5)) - 1]).replace(/\b20\d\d\b/g, ym.slice(0, 4));
+      return { id: g.l[0].id, categoria: g.cat.nombre, icono: g.cat.icono, detalle, monto: g.l[0].monto, fecha: g.l[0].fecha,
+               esteMes: g.l[0].fecha.slice(0, 7) === ym };
+    });
+}
+
 // ¿Ya está anotado lo mismo? (evita repetidos si se guardó pero se cortó internet)
 async function movimientoRepetido(d) {
   await fresco();
@@ -229,6 +295,16 @@ async function servidor(ruta, op = {}) {
   if (metodo === "GET" && p === "/api/movimientos") return movimientosFiltrados(qs);
   if (metodo === "GET" && p === "/api/resumen") return resumen(qs.anio || hoyISO().slice(0, 4));
   if (metodo === "GET" && p === "/api/papelera") return papelera();
+  if (metodo === "GET" && p === "/api/siempre") return loDeSiempre();
+  if (metodo === "GET" && p === "/api/alquiler") return { falta: alquilerQueFalta() };
+  if (metodo === "POST" && p === "/api/alquiler/omitir") {
+    if (!/^\d{4}-\d{2}$/.test(String(b.mes || ""))) throw new Error("Mes no válido.");
+    const antes = S.ajustes.alquiler_omitido || [];
+    const lista = b.deshacer ? antes.filter((x) => x !== b.mes) : [...new Set([...antes, b.mes])].slice(-24);
+    await q(sb.from("ajustes").upsert({ clave: "alquiler_omitido", valor: lista }));
+    S.ajustes.alquiler_omitido = lista;
+    return { ok: true };
+  }
   if (metodo === "GET" && p === "/api/personas") return personasConTotales();
   if (metodo === "GET" && p === "/api/prestamos")
     return vivos(S.prest).filter((x) => String(x.persona_id) === String(qs.persona_id))

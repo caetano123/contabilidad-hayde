@@ -29,16 +29,16 @@
   .b-prestamos{background:#ece6f3;grid-column:1/-1;min-height:100px;flex-direction:row}
   .boton-grande:active,.cat:active,.primario:active{transform:scale(.98)}
   .mes-actual{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}
-  .mes-actual .et{color:var(--suave);font-size:.85rem}
+  .mes-actual .et{color:var(--suave);font-size:.95rem}
   .mes-actual .num{font-size:1.25rem;font-weight:700;white-space:nowrap}
   .verde{color:var(--verde)} .rojo{color:var(--rojo)}
   h2{font-size:1.15rem;margin:0 0 14px}
-  .paso{color:var(--suave);font-size:.9rem;margin-bottom:6px}
+  .paso{color:var(--suave);font-size:1rem;margin-bottom:6px}
   .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .cat{min-height:96px;border-radius:18px;border:2px solid var(--linea);background:var(--carta);font-size:1.02rem;font-weight:600;cursor:pointer;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--tinta)}
   .cat .ico{font-size:1.9rem}
   label{display:block;font-weight:600;margin:16px 0 6px}
-  label small{font-weight:400;color:var(--suave)}
+  small{font-size:.96em} label small{font-weight:400;color:var(--suave)}
   input,select{width:100%;font-size:1.15rem;padding:14px 16px;border-radius:14px;border:2px solid var(--linea);background:#fff;color:var(--tinta);font-family:inherit}
   input:focus,select:focus{outline:none;border-color:var(--azul)}
   .monto{font-size:2rem;font-weight:700;text-align:center;padding:16px}
@@ -50,27 +50,27 @@
   .secundario{min-height:68px;font-size:1.05rem;border:2px solid var(--linea);border-radius:18px;background:var(--carta);cursor:pointer;padding:0 20px;color:var(--tinta)}
   .peligro{min-height:60px;font-size:1rem;border:2px solid var(--rojo);color:var(--rojo);border-radius:16px;background:#fff;cursor:pointer;padding:0 18px}
   .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .chip{padding:10px 16px;border-radius:999px;border:2px solid var(--linea);background:#fff;font-size:.95rem;cursor:pointer;color:var(--tinta)}
+  .chip{padding:11px 16px;border-radius:999px;border:2px solid var(--linea);background:#fff;font-size:1rem;font-family:inherit;cursor:pointer;color:var(--tinta)}
   .chip.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
   .item{display:flex;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
   .item:last-child{border-bottom:none}
   .item .izq{flex:1;min-width:0}
   .item .cat-n{font-weight:650}
-  .item .det{color:var(--suave);font-size:.88rem;overflow:hidden;text-overflow:ellipsis}
-  .item .fecha{color:var(--suave);font-size:.82rem}
+  .item .det{color:var(--suave);font-size:.98rem;overflow-wrap:anywhere}
+  .item .fecha{color:var(--suave);font-size:.98rem}
   .item .m{font-weight:700;white-space:nowrap;font-size:1.05rem}
   .vacio{color:var(--suave);text-align:center;padding:24px}
-  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  table{width:100%;border-collapse:collapse;font-size:1rem}
   th,td{padding:10px 6px;white-space:nowrap;border-bottom:1px solid var(--linea);text-align:right}
   th:first-child,td:first-child{text-align:left}
   th{color:var(--suave);font-weight:600}
   .barra-fila{margin:12px 0}
-  .barra-fila .top{display:flex;justify-content:space-between;font-size:.92rem;gap:8px}
+  .barra-fila .top{display:flex;justify-content:space-between;font-size:1rem;gap:8px}
   .barra{height:14px;border-radius:7px;background:var(--fondo);margin-top:5px;overflow:hidden}
   .barra div{height:100%;background:var(--rojo);border-radius:7px}
   .totales{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
   .totales .num{font-size:1.3rem;font-weight:700;white-space:nowrap}
-  .totales .et{color:var(--suave);font-size:.85rem}
+  .totales .et{color:var(--suave);font-size:.95rem}
   .descargas{display:grid;grid-template-columns:1fr;gap:12px}
   .descarga{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border-radius:18px;font-size:1.1rem;font-weight:700;text-decoration:none;color:#fff;background:var(--azul);text-align:center;padding:10px 16px}
   .descarga.csv{background:#fff;color:var(--verde);border:2px solid var(--verde)}
@@ -78,11 +78,11 @@
   .persona:last-child{border-bottom:none}
   .persona .n{flex:1;font-weight:650}
   .persona .s{text-align:right}
-  .persona .s small{display:block;color:var(--suave);font-size:.8rem}
+  .persona .s small{display:block;color:var(--suave);font-size:.95rem}
   .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:24px;background:var(--tinta);color:#fff;padding:16px 20px;border-radius:18px;display:flex;align-items:center;gap:16px;font-size:1.05rem;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw;z-index:10}
   .toast button{background:#fff;color:var(--tinta);border:none;border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer}
   .error{background:var(--rojo-claro);color:var(--rojo);padding:12px 16px;border-radius:14px;margin-top:14px;font-weight:600}
-  .nota{color:var(--suave);font-size:.85rem;margin-top:10px}
+  .nota{color:var(--suave);font-size:.98rem;margin-top:10px}
   .oculto{display:none!important}
   .pin-puntos{display:flex;justify-content:center;align-items:center;gap:14px;min-height:40px;margin-bottom:14px}
   .pin-punto{width:20px;height:20px;border-radius:50%;border:2px solid var(--tinta);background:transparent;transition:background .1s}
@@ -99,7 +99,7 @@
 
   .lectura{text-align:center;min-height:3.2rem;padding-top:8px}
   .lectura b{display:block;font-size:1.25rem;color:var(--verde)}
-  .lectura span{color:var(--suave);font-size:.95rem}
+  .lectura span{color:var(--suave);font-size:1rem}
   .lectura.mal b{color:var(--rojo);font-size:1.05rem}
   .aviso-anio{background:var(--ambar-claro);color:var(--ambar);border-radius:14px;padding:12px 16px;margin-bottom:12px;font-weight:600}
   .velo{position:fixed;inset:0;background:rgba(42,38,34,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30;overflow:auto}
@@ -111,6 +111,18 @@
   .espera{background:transparent;z-index:20;transition:background .2s .25s}
   .espera div{background:var(--tinta);color:#fff;font-size:1.2rem;font-weight:700;padding:20px 28px;border-radius:18px;opacity:0;transition:opacity .2s .25s}
   .espera.visible{background:rgba(42,38,34,.35)} .espera.visible div{opacity:1}
+  .dias{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
+  .dias .chip{min-height:56px;padding:8px 6px;border-radius:14px;font-weight:650}
+  .dia-texto{margin:10px 0;font-weight:600;color:var(--suave)} .dia-texto.mal{color:var(--rojo)}
+  .aviso-alquiler{background:var(--ambar-claro);border-color:transparent}
+  .aviso-alquiler p{margin:0;font-size:1.15rem;font-weight:650}
+  .aviso-alquiler .acciones{margin-top:16px}
+  .siempre{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--tinta);background:var(--carta);border:2px solid var(--linea);border-radius:18px;padding:14px;margin-top:12px;cursor:pointer;min-height:76px}
+  .siempre:active{transform:scale(.98)}
+  .siempre .ico{font-size:1.9rem} .siempre .n{flex:1;min-width:0;overflow-wrap:anywhere} .siempre b{display:block;font-size:1.05rem}
+  .siempre small{display:block;font-size:.98rem;color:var(--suave)}
+  .hecho{text-align:center} .hecho .tilde{font-size:3.2rem;line-height:1.1}
+  .hecho .grande{font-size:2.1rem;font-weight:800;line-height:1.2;margin:6px 0;overflow-wrap:anywhere}
   .item.fijo{cursor:default;flex-wrap:wrap}
   .item.fijo .chip{width:100%;color:var(--verde);border-color:var(--verde);font-weight:650;min-height:52px}
 
@@ -124,11 +136,11 @@
     .totales .num,.mes-actual .num{font-size:1.2rem;margin-left:auto}
     /* Mes a mes: dos renglones por mes en vez de cuatro columnas */
     table,tbody{display:block} tr:first-child{display:none}
-    tr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--linea)}
+    tr{display:flex;flex-wrap:wrap;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--linea)}
     tr:last-child{border-bottom:none}
-    td{padding:0;border:none;font-size:.95rem} td::before{content:attr(data-et) " ";color:var(--suave);font-weight:400}
+    td{padding:0;border:none;font-size:1rem} td::before{content:attr(data-et) " ";color:var(--suave);font-weight:400}
     td:nth-child(1){order:1;font-size:1.05rem;font-weight:650} td:nth-child(4){order:2;font-size:1.05rem;margin-left:auto}
-    tr::after{content:"";order:3;width:100%} td:nth-child(2){order:4} td:nth-child(3){order:5;margin-left:auto}
+    tr::after{content:"";order:3;width:100%} td:nth-child(2){order:4} td:nth-child(3){order:5}
   }
 </style>
 </head>
@@ -141,7 +153,7 @@
 <script src="lib-jspdf.js?v=1"></script>
 <script src="lib-autotable.js?v=1"></script>
 <script src="config.js?v=4"></script>
-<script src="datos.js?v=4"></script>
+<script src="datos.js?v=5"></script>
 <script src="informe.js?v=4"></script>
 <script>
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
@@ -150,6 +162,25 @@ const ICONOS=new Proxy({},{get:(_,nombre)=>(CATS.find(c=>c.nombre===nombre)||{})
 const ICONOS_ELEGIR=["🧱","👷","🔨","🪚","🎨","🚿","🔌","💡","💧","🔥","🌳","🧹","🚚","🛒","📜","⚖️","🏛️","🏠","🔑","💵","🧾","📞","🚗","⭐"];
 async function cargarCats(){CATS=await api("/api/categorias")}
 const catsDe=(tipo,incluirOcultas)=>CATS.filter(c=>c.tipo===tipo&&(incluirOcultas||!c.oculta));
+// ---------- ¿Qué día? Hoy / Ayer / Otro día
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const campoFecha=(id,valor)=>`<div role="group" aria-label="¿Qué día?" class="dias" id="${id}-dias">
+    <button type="button" class="chip" data-dia="0">Hoy</button><button type="button" class="chip" data-dia="1">Ayer</button><button type="button" class="chip" data-dia="otro">Otro día</button></div>
+    <div class="dia-texto" id="${id}-texto" aria-live="polite"></div>
+    <input id="${id}" type="date" aria-label="Elegí el día" value="${esc(valor)}">`;
+function activarFecha(id){
+  const inp=document.getElementById(id),txt=document.getElementById(id+"-texto"),bs=[...document.querySelectorAll(`#${id}-dias button`)];
+  const dia=n=>n==="otro"?null:diasAntes(hoyISO(),+n);
+  let otro=!bs.some(b=>dia(b.dataset.dia)===inp.value);
+  const ver=()=>{const v=inp.value,marcado=otro?"otro":(bs.find(b=>dia(b.dataset.dia)===v)||bs[2]).dataset.dia;
+    bs.forEach(b=>{const si=b.dataset.dia===marcado;b.classList.toggle("activo",si);b.setAttribute("aria-pressed",si)});
+    inp.classList.toggle("oculto",marcado!=="otro");
+    const futuro=v>hoyISO();txt.classList.toggle("mal",futuro||!v);
+    txt.textContent=v?DIAS[new Date(v+"T12:00").getDay()]+" "+fechaLinda(v)+(futuro?". Ojo: ese día todavía no llegó.":""):"Elegí el día acá abajo."};
+  bs.forEach(b=>b.onclick=()=>{const d=dia(b.dataset.dia);otro=d===null;
+    if(d&&d!==inp.value){inp.value=d;inp.dispatchEvent(new Event("input",{bubbles:true}))}
+    ver();if(otro)try{inp.focus();inp.showPicker()}catch(e){}});
+  inp.addEventListener("input",ver);ver()}
 let INFO=null;
 const app=document.getElementById("app");
 
@@ -194,11 +225,11 @@ const montoSeguro=async n=>n>=50||await confirmar("¿El monto está bien?",`Vas 
 
 // ---------- carteles (en vez de los del navegador, que tienen letra chica)
 let cerrarCartel=()=>{};
-function cartel({titulo,texto="",campo=null,opciones}){
+function cartel({titulo,texto="",campo=null,opciones,hecho=null}){
   cerrarCartel();
   return new Promise(ok=>{
     const antes=document.activeElement,v=document.createElement("div");v.className="velo";v.id="cartel";
-    v.innerHTML=`<div class="cartel" role="dialog" aria-modal="true" aria-labelledby="cartel-t"><h2 id="cartel-t">${esc(titulo)}</h2>${texto?`<p>${esc(texto)}</p>`:""}
+    v.innerHTML=`<div class="cartel" role="dialog" aria-modal="true" aria-labelledby="cartel-t">${hecho?`<div class="hecho"><div class="tilde">✅</div><h2 id="cartel-t" style="margin:4px 0 0">${esc(titulo)}</h2><div class="grande ${hecho.clase}">${plata(hecho.monto)}</div><p style="margin:0">${esc(enLetras(hecho.monto))}</p></div>`:`<h2 id="cartel-t">${esc(titulo)}</h2>`}${texto?`<p ${hecho?'style="text-align:center;margin-top:10px"':""}>${esc(texto)}</p>`:""}
       ${campo!==null?`<input id="cartel-campo" aria-labelledby="cartel-t" autocomplete="off" value="${esc(campo)}">`:""}
       <div class="cartel-botones">${opciones.map((o,i)=>`<button data-i="${i}" class="${o.clase||"secundario"}">${esc(o.texto)}</button>`).join("")}</div></div>`;
     const inp=v.querySelector("input"),bs=[...v.querySelectorAll("button")];
@@ -209,10 +240,15 @@ function cartel({titulo,texto="",campo=null,opciones}){
       if(e.key==="Escape")fin(null);
       else if(e.key==="Enter"&&e.target===inp){e.preventDefault();bs[0].click()}
       else if(e.key==="Tab"){const f=[inp,...bs].filter(Boolean),k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
-    document.body.append(v);(inp||bs[bs.length-1]).focus();if(inp)inp.select();
+    document.body.append(v);(inp||bs[hecho?0:bs.length-1]).focus();if(inp)inp.select();
   })}
 const confirmar=async(titulo,texto,si,no="No, dejarlo como está",peligro=false)=>
   (await cartel({titulo,texto,opciones:[{texto:si,valor:true,clase:"primario"+(peligro?" rojo-bg":"")},{texto:no,valor:null}]}))===true;
+// Confirmación grande después de guardar. Devuelve "otro", o null para seguir; si toca Deshacer, "deshecho".
+async function avisoGuardado({titulo,monto,clase,texto,otro,deshacer}){
+  const que=await cartel({titulo,texto,hecho:{monto,clase},opciones:[{texto:"Listo",valor:"listo",clase:"primario"},...(otro?[{texto:otro,valor:"otro"}]:[]),{texto:"↩️ Deshacer",valor:"deshacer"}]});
+  if(que!=="deshacer")return que;
+  await deshacer();aviso("No quedó anotado. Podés corregirlo y guardarlo de nuevo.");return "deshecho"}
 const pedirTexto=(titulo,campo="")=>cartel({titulo,campo,opciones:[{texto:"✔ Aceptar",valor:true,clase:"primario"},{texto:"Cancelar",valor:null}]});
 
 // Todo lo que guarda pasa por acá: tapa la pantalla mientras tanto, para que no se pueda tocar dos veces.
@@ -234,7 +270,7 @@ function aviso(texto,deshacer){
   document.getElementById("toast-texto").textContent=texto;
   b.classList.toggle("oculto",!deshacer);
   b.onclick=async()=>{t.classList.add("oculto");try{await deshacer();aviso("Listo, se deshizo.");render()}catch(e){aviso(e.message)}};
-  t.classList.remove("oculto");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("oculto"),deshacer?9000:3500);
+  t.classList.remove("oculto");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("oculto"),deshacer?12000:6000);
 }
 function cabecera(titulo,atras="#inicio"){
   return `<header><button class="volver" onclick="ir('${atras}')">← Volver</button><h1>${esc(titulo)}</h1></header>`
@@ -248,33 +284,52 @@ const avisoAnio=(elegido,anio)=>!elegido&&anio!==anioHoy()?`<div class="aviso-an
 
 // ---------- pantallas
 async function inicio(){
-  const t=turno;filtro={anio:null,tipo:"",buscar:""};anioResumen=null;borrador=null;posLista=0;
+  const t=turno,conDatos=Date.now()-S.t<20000;filtro={anio:null,tipo:"",buscar:""};anioResumen=null;verMeses=verCats=false;borrador=null;posLista=0;
   const hoy=new Date(INFO.hoy+"T12:00"),anio=hoy.getFullYear(),mes=hoy.getMonth();
   app.innerHTML=`<header><h1>👋 Hola, Hayde</h1><button class="volver" id="salir">🔒 Salir</button></header>
   <div class="carta"><div class="paso">${MESES[mes]} ${anio}</div><div class="mes-actual" id="mes"><div class="vacio" style="grid-column:1/-1">Cargando…</div></div></div>
+  <div id="alq-arriba"></div>
   <div class="botones">
     <button class="boton-grande b-gasto" onclick="location.hash='#gasto'"><span class="ico">➖</span>Anotar un gasto</button>
     <button class="boton-grande b-cobro" onclick="location.hash='#cobro'"><span class="ico">➕</span>Anotar un cobro</button>
     <button class="boton-grande b-lista" onclick="location.hash='#lista'"><span class="ico">📋</span>Ver lo anotado</button>
     <button class="boton-grande b-resumen" onclick="location.hash='#resumen'"><span class="ico">📊</span>Cómo vengo<br>y PDF / mail</button>
     <button class="boton-grande b-prestamos" onclick="location.hash='#prestamos'"><span class="ico">🏦</span>Préstamos</button>
-  </div>`;
+  </div><div id="alq-abajo" style="margin-top:16px"></div>`;
   document.getElementById("salir").onclick=async()=>{if(!await confirmar("¿Cerrar la sesión?","Después vas a tener que poner el PIN de nuevo.","Sí, salir","No, quedarme"))return;await salir();INFO=null;render()};
   try{const r=await api("/api/resumen?anio="+anio);if(t!==turno)return;const m=r.meses[mes];
     document.getElementById("mes").innerHTML=`<div><div class="et">Entró</div><div class="num verde">${plata(m.ingresos)}</div></div>
       <div><div class="et">Salió</div><div class="num rojo">${plata(m.gastos)}</div></div>
       <div><div class="et">Quedó</div><div class="num ${m.saldo<0?"rojo":"verde"}">${plata(m.saldo)}</div></div>`}
-  catch(e){if(t!==turno)return;document.getElementById("mes").innerHTML=`<div class="error" style="grid-column:1/-1">${esc(e.message)}</div>`}
+  catch(e){if(t!==turno)return;document.getElementById("mes").innerHTML=`<div class="error" style="grid-column:1/-1">${esc(e.message)}</div>`;return}
+  // Si los datos llegaron tarde va abajo: no puede correr los botones justo cuando los está por tocar.
+  avisoAlquiler(document.getElementById(conDatos?"alq-arriba":"alq-abajo"));
+}
+async function avisoAlquiler(caja){
+  const {falta}=await api("/api/alquiler"),cat=categoriaAlquiler();if(!caja||!caja.isConnected)return;
+  if(!falta||!cat){caja.innerHTML="";return}
+  const mes=MESES[+falta.slice(5)-1].toLowerCase();
+  caja.innerHTML=`<div class="carta aviso-alquiler"><p>🏠 Todavía no anotaste el alquiler de ${mes}.</p>
+    <div class="acciones"><button class="primario" id="alq-si">Anotarlo</button><button class="secundario" id="alq-no">No se cobró</button></div></div>`;
+  document.getElementById("alq-si").onclick=()=>{borrador=null;location.hash=`#anotar/${cat.id}/${falta}`};
+  document.getElementById("alq-no").onclick=()=>unaVez(async()=>{
+    if(!await confirmar(`¿No se cobró el alquiler de ${mes}?`,"Dejo de avisarte por ese mes. Si después lo cobrás, lo anotás como siempre.","No se cobró","Volver"))return;
+    await api("/api/alquiler/omitir",{method:"POST",body:{mes:falta}});
+    aviso("Listo, no te aviso más por "+mes+".",()=>api("/api/alquiler/omitir",{method:"POST",body:{mes:falta,deshacer:true}}));avisoAlquiler(caja)});
 }
 
-function pantallaCategorias(tipo){
+async function pantallaCategorias(tipo){
+  const t=turno,siempre=tipo==="gasto"?await api("/api/siempre"):[];if(t!==turno)return;
   const cats=catsDe(tipo);
   app.innerHTML=cabecera(tipo==="gasto"?"Anotar un gasto":"Anotar un cobro")+`
+  ${siempre.length?`<div class="carta"><h2 style="margin-bottom:2px">⭐ Lo de siempre</h2>${siempre.map(x=>`<button class="siempre" data-rep="${x.id}"><span class="ico">${esc(x.icono)}</span>
+    <span class="n"><b>${esc((x.detalle||x.categoria).replace(/^./u,c=>c.toUpperCase()))}</b>${x.detalle?`<small>${esc(x.categoria)}</small>`:""}<small>${x.esteMes?`✅ Este mes ya anotaste ${plata(x.monto)}`:`La última vez: ${plata(x.monto)}`}</small></span></button>`).join("")}</div>`:""}
   <div class="carta"><div class="paso">Paso 1 de 2</div><h2>${tipo==="gasto"?"¿En qué se gastó?":"¿Qué se cobró?"}</h2>
   <div class="cats">${cats.map(c=>`<button class="cat" data-c="${esc(c.nombre)}" data-id="${c.id}"><span class="ico">${esc(c.icono)}</span>${esc(c.nombre)}</button>`).join("")}
     <button class="cat" id="nueva-cat" style="border-style:dashed;color:var(--azul)"><span class="ico">➕</span>Otra categoría</button></div>
   <div class="acciones"><button class="secundario" id="gestionar" style="min-height:56px">⚙️ Cambiar o esconder categorías</button></div></div>`;
   app.querySelectorAll(".cat[data-c]").forEach(b=>b.onclick=()=>location.hash="#anotar/"+b.dataset.id);
+  app.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{borrador=null;location.hash="#repetir/"+b.dataset.rep});
   document.getElementById("nueva-cat").onclick=()=>location.hash="#nueva-categoria/"+tipo;
   document.getElementById("gestionar").onclick=()=>location.hash="#categorias/"+tipo;
 }
@@ -288,7 +343,7 @@ function formulario(mov){
   monto=monto===""?"":monto.toLocaleString("es-UY",{maximumFractionDigits:2});
   const b=!editando&&borrador&&borrador.tipo===tipo?borrador:{};
   if(b.fecha)fecha=b.fecha;
-  if(esAlquiler){const u=ultimoAlquiler();if(u)monto=u.toLocaleString("es-UY",{maximumFractionDigits:2});detalle=textoAlquiler(fecha)}
+  if(esAlquiler){const u=ultimoAlquiler();if(u)monto=u.toLocaleString("es-UY",{maximumFractionDigits:2});detalle=textoAlquiler(mov.mes?mov.mes+"-01":fecha)}
   monto=b.monto??monto;detalle=b.detalle??detalle;factura=b.factura??factura;
   const cats=catsDe(tipo).map(c=>c.nombre);if(mov.categoria&&!cats.includes(mov.categoria))cats.push(mov.categoria);
   app.innerHTML=cabecera(editando?"Cambiar lo anotado":(esGasto?"Anotar un gasto":"Anotar un cobro"),editando?"#lista":(esGasto?"#gasto":"#cobro"))+`
@@ -298,8 +353,8 @@ function formulario(mov){
       :`<div class="elegida">${ICONOS[mov.categoria]||""} ${esc(mov.categoria)}</div>`}
     <label for="f-monto">¿Cuánto ${esGasto?"se pagó":"se cobró"}? <small>(en pesos)</small></label>
     <input id="f-monto" class="monto" inputmode="decimal" autocomplete="off" placeholder="$ 0" value="${esc(monto)}">
-    <label for="f-fecha">¿Qué día?</label>
-    <input id="f-fecha" type="date" value="${esc(fecha)}">
+    <label>¿Qué día?</label>
+    ${campoFecha("f-fecha",fecha)}
     <label for="f-det">¿Qué fue? <small>(opcional)</small></label>
     <input id="f-det" value="${esc(detalle)}" placeholder="${esGasto?"Ej: arena y portland":"Ej: alquiler de diciembre"}">
     ${esGasto?`<label for="f-fac">Número de factura <small>(opcional)</small></label><input id="f-fac" value="${esc(factura)}">`:""}
@@ -307,10 +362,10 @@ function formulario(mov){
     <div class="acciones"><button class="primario ${esGasto?"rojo-bg":""}" id="guardar">✔ ${editando?"Guardar cambios":"Guardar"}</button></div>
     ${editando?`<div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div>`:""}
   </div>`;
-  const $=id=>document.getElementById(id),inp=$("f-monto");mostrarLectura(inp);if(!editando)setTimeout(()=>inp.focus(),50);
+  const $=id=>document.getElementById(id),inp=$("f-monto");mostrarLectura(inp);activarFecha("f-fecha");if(!editando)setTimeout(()=>{inp.focus();inp.select()},50); // ya marcado: si el monto cambió, escribe encima
   if(!editando)for(const [id,k] of [["f-monto","monto"],["f-fecha","fecha"],["f-det","detalle"],["f-fac","factura"]])
     $(id)?.addEventListener("input",e=>{borrador={...(borrador&&borrador.tipo===tipo?borrador:{}),tipo,[k]:e.target.value}});
-  if(esAlquiler)$("f-fecha").addEventListener("input",e=>{if(e.target.value&&/^Alquiler de \p{L}+$/u.test($("f-det").value)&&!(borrador&&borrador.detalle!==undefined))$("f-det").value=textoAlquiler(e.target.value)});
+  if(esAlquiler&&!mov.mes)$("f-fecha").addEventListener("input",e=>{if(e.target.value&&/^Alquiler de \p{L}+$/u.test($("f-det").value)&&!(borrador&&borrador.detalle!==undefined))$("f-det").value=textoAlquiler(e.target.value)});
   const sel=$("f-cat");
   if(sel)sel.onchange=async()=>{if(sel.value!=="__nueva__")return;sel.value=mov.categoria;
     const n=await pedirTexto("Nombre de la nueva categoría");if(!n)return;
@@ -332,7 +387,11 @@ function formulario(mov){
       if(que==="no"){borrador=null;ir("#inicio")}
       if(que!=="si")return}
     const r=await api("/api/movimientos",{method:"POST",body:datos});borrador=null;
-    aviso(`✅ Anotaste ${plata(n)} en ${datos.categoria}`,()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"}));if(sigo())ir("#inicio");
+    if(!sigo())return aviso(`✅ Anotaste ${plata(n)} en ${datos.categoria}`,()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"}));
+    const que=await avisoGuardado({titulo:"Anotado",monto:n,clase:esGasto?"rojo":"verde",otro:esGasto?"➖ Anotar otro gasto":"➕ Anotar otro cobro",
+      texto:`${esGasto?"Gasto":"Cobro"} en ${datos.categoria}\n${DIAS[new Date(datos.fecha+"T12:00").getDay()]} ${fechaLinda(datos.fecha)}`,
+      deshacer:()=>api(`/api/movimientos/${r.id}`,{method:"DELETE"})});
+    if(sigo()&&que!=="deshecho")ir(que==="otro"?(esGasto?"#gasto":"#cobro"):"#inicio");
   });
   if(editando)$("borrar").onclick=()=>unaVez(async sigo=>{
     if(!await confirmar("¿Borrar esto?",`${mov.categoria}: ${plata(mov.monto)}\n\nSi te arrepentís, lo podés recuperar en “Lo que borré”.`,"🗑 Sí, borrar",undefined,true))return;
@@ -379,16 +438,16 @@ async function gestionarCategorias(tipo){
 
 async function enviarMail(anioSel){
   const t=turno,c=await api("/api/correo"),r=await api("/api/resumen");if(t!==turno)return;
-  let anio=anioSel||anioConDatos(r.anios);
-  const anios=[...new Set([anioHoy(),anio,...r.anios])].sort().reverse();
+  let anio=anioSel==="todos"?"":(anioSel||anioConDatos(r.anios));
+  const atras="#informes"+(anioSel?"/"+anioSel:""),anios=[...new Set([anioHoy(),anio,...r.anios])].filter(Boolean).sort().reverse();
   const correos=[...new Map([c.para_predeterminado,...c.recientes].filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
-  app.innerHTML=cabecera("Enviar por mail","#resumen")+`<div class="carta">
+  app.innerHTML=cabecera("Enviar por mail",atras)+`<div class="carta">
     <label for="m-para">¿A quién se lo mando?</label>
     <input id="m-para" type="email" inputmode="email" autocomplete="off" placeholder="nombre@correo.com" value="${esc(c.para_predeterminado)}">
     <div class="filtros" style="margin-top:10px">${correos.map(x=>`<button class="chip" data-para="${esc(x)}" style="max-width:100%;overflow-wrap:anywhere">${esc(x)}</button>`).join("")}
       <button class="chip oculto" id="m-fijar" style="color:var(--azul);border-color:var(--azul)">⭐ Que aparezca siempre este</button></div>
     <label>¿Qué informe?</label>
-    <div class="filtros" id="m-anios">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-anio="${a}">Año ${a}</button>`).join("")}<button class="chip" data-anio="">Todos los años</button></div>
+    <div class="filtros" id="m-anios">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-anio="${a}">Año ${a}</button>`).join("")}<button class="chip ${anio?"":"activo"}" data-anio="">Todos los años</button></div>
     <label for="m-msj">Mensaje <small>(opcional)</small></label><input id="m-msj" placeholder="Ej: te paso las cuentas del mes">
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario" id="m-enviar">📧 Enviar</button></div>
@@ -403,7 +462,7 @@ async function enviarMail(anioSel){
     ocultarError();const para=campo.value.trim();
     if(!CORREO.test(para))return mostrarError("Revisá el correo, parece que está mal escrito.");
     await api("/api/enviar",{method:"POST",body:{para,anio,mensaje:document.getElementById("m-msj").value}});
-    aviso("✅ Enviado a "+para);if(sigo())ir("#resumen")});
+    aviso("✅ Enviado a "+para);if(sigo())ir(atras)});
 }
 
 async function borrarCategoria(cat){
@@ -489,7 +548,7 @@ async function pantallaPapelera(que){
   pintar();
 }
 
-let anioResumen=null;
+let anioResumen=null,verMeses=false,verCats=false;
 async function pantallaResumen(){
   const t=turno,anio=anioResumen||anioConDatos((await api("/api/resumen")).anios);
   const r=await api("/api/resumen?anio="+anio);if(t!==turno)return;
@@ -506,17 +565,29 @@ async function pantallaResumen(){
   <div class="carta" style="background:var(--azul-claro);border-color:transparent"><div class="paso">Desde el principio</div>
     <div style="font-size:1.05rem">Plata puesta en la casa:</div><div style="font-size:1.7rem;font-weight:800;color:var(--azul)">${plata(r.historico.invertido)}</div>
     <div class="nota">Se gastó ${plata(r.historico.gastos)} y se cobró ${plata(r.historico.ingresos)} de alquiler.</div></div>
-  <div class="carta"><h2>📄 Descargar</h2><div class="descargas">
-    <a class="descarga" href="/informe.pdf?anio=${r.anio}">📄 Informe ${r.anio} en PDF</a>
-    <a class="descarga csv" href="/informe.pdf">📄 Informe de todos los años en PDF</a>
-    <a class="descarga csv" href="/exportar.csv?anio=${r.anio}">📗 Planilla ${r.anio} para Excel</a>
-    <button class="descarga" style="border:none;cursor:pointer;font-family:inherit;background:var(--verde)" onclick="location.hash='#enviar/${r.anio}'">📧 Enviar el PDF por mail</button>
-    ${navigator.share?`<button class="descarga csv" style="cursor:pointer;font-family:inherit;background:#fff" onclick="compartirPDF('${r.anio}')">📤 Compartir el PDF (WhatsApp, etc.)</button>`:""}</div>
-    <div class="nota">El archivo queda en la carpeta “Descargas”.</div></div>
+  <button class="descarga" style="width:100%;border:none;cursor:pointer;font-family:inherit;margin-bottom:16px" onclick="location.hash='#informes/${r.anio}'">📄 PDF, Excel y mail</button>
   <div class="carta"><h2>Mes a mes</h2>${meses.length?`<table><tr><th>Mes</th><th>Entró</th><th>Salió</th><th>Quedó</th></tr>
-    ${meses.map(m=>`<tr><td>${MESES[m.mes-1]}</td><td class="verde" data-et="Entró">${plata(m.ingresos)}</td><td class="rojo" data-et="Salió">${plata(m.gastos)}</td><td class="${m.saldo<0?"rojo":"verde"}"><b>${plata(m.saldo)}</b></td></tr>`).join("")}</table>`:`<div class="vacio">No hay nada anotado en ${r.anio}.</div>`}</div>
-  <div class="carta"><h2>En qué se gastó</h2>${gastos.length?gastos.map(c=>`<div class="barra-fila"><div class="top"><span>${ICONOS[c.categoria]||""} ${esc(c.categoria)}</span><b>${plata(c.total)}</b></div><div class="barra"><div style="width:${c.total/max*100}%"></div></div></div>`).join(""):`<div class="vacio">Sin gastos.</div>`}</div>`;
+    ${(verMeses?meses:meses.slice(-3)).map(m=>`<tr><td>${MESES[m.mes-1]}</td><td class="verde" data-et="Entró">${plata(m.ingresos)}</td><td class="rojo" data-et="Salió">${plata(m.gastos)}</td><td class="${m.saldo<0?"rojo":"verde"}"><b>${plata(m.saldo)}</b></td></tr>`).join("")}</table>${meses.length>3?`<div class="acciones"><button class="secundario" id="ver-meses" style="min-height:56px">${verMeses?"Ver solo los últimos 3":`Ver los ${meses.length} meses`}</button></div>`:""}`:`<div class="vacio">No hay nada anotado en ${r.anio}.</div>`}</div>
+  <div class="carta"><h2>En qué se gastó</h2>${gastos.length?(verCats?gastos:gastos.slice(0,5)).map(c=>`<div class="barra-fila"><div class="top"><span>${ICONOS[c.categoria]||""} ${esc(c.categoria)}</span><b>${plata(c.total)}</b></div><div class="barra"><div style="width:${c.total/max*100}%"></div></div></div>`).join("")+(gastos.length>5?`<div class="acciones"><button class="secundario" id="ver-cats" style="min-height:56px">${verCats?"Ver solo las 5 más grandes":`Ver las ${gastos.length} categorías`}</button></div>`:""):`<div class="vacio">Sin gastos.</div>`}</div>`;
+  const abrir=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=async()=>{const y=window.scrollY;f();await pantallaResumen();window.scrollTo(0,y)}};
+  abrir("ver-meses",()=>{verMeses=!verMeses});abrir("ver-cats",()=>{verCats=!verCats});
   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{anioResumen=b.dataset.a;pantallaResumen()});
+}
+
+// ---------- PDF, Excel y mail
+async function pantallaInformes(elegido){
+  const t=turno,r=await api("/api/resumen");if(t!==turno)return;
+  const anio=elegido==="todos"?"":(elegido||anioConDatos(r.anios)),q=anio?"?anio="+anio:"",anios=[...new Set([anioHoy(),anio,...r.anios])].filter(Boolean).sort().reverse();
+  app.innerHTML=cabecera("PDF, Excel y mail","#resumen")+`
+  <div class="carta"><h2>¿De qué año?</h2><div class="filtros" style="margin:0">${anios.map(a=>`<button class="chip ${a===anio?"activo":""}" data-a="${a}">${a}</button>`).join("")}<button class="chip ${anio?"":"activo"}" data-a="todos">Todos los años</button></div></div>
+  <div class="carta"><h2>¿Qué querés hacer?</h2><div class="descargas">
+    <button class="descarga" style="border:none;cursor:pointer;font-family:inherit;background:var(--verde)" id="i-mail">📧 Mandarlo por mail</button>
+    ${navigator.share?`<button class="descarga" style="border:none;cursor:pointer;font-family:inherit;background:var(--verde)" onclick="compartirPDF('${anio}')">📤 Mandarlo por WhatsApp u otra app</button>`:""}
+    <a class="descarga" href="/informe.pdf${q}">📄 Guardar el PDF</a>
+    <a class="descarga csv" href="/exportar.csv${q}">📗 Guardar la planilla de Excel</a></div>
+    <div class="nota">Lo que guardes queda en la carpeta “Descargas”.</div></div>`;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>reemplazar_("#informes/"+b.dataset.a));
+  document.getElementById("i-mail").onclick=()=>location.hash="#enviar/"+(anio||"todos");
 }
 
 const ET={le_di:{di:"Le di",devolvio:"Me devolvió",falta:"me debe",dado:"Le di",dev:"Me devolvió",resta:"Me debe"},
@@ -558,7 +629,7 @@ async function persona(id){
     <div class="acciones" style="margin-top:16px"><button class="secundario" id="renombrar" style="min-height:56px">✏️ Cambiar nombre</button><button class="peligro" id="borrar-p" style="min-height:56px">🗑 Borrar</button></div></div>
   <div class="carta"><h2>Anotar</h2>
     <label for="p-monto">¿Cuánto?</label><input id="p-monto" class="monto" inputmode="decimal" placeholder="$ 0">
-    <label for="p-fecha">¿Qué día?</label><input id="p-fecha" type="date" value="${INFO.hoy}">
+    <label>¿Qué día?</label>${campoFecha("p-fecha",INFO.hoy)}
     <label for="p-det">Nota <small>(opcional${pedi?", ej: cuota 3 de 12":""})</small></label><input id="p-det">
     <div id="error" class="error oculto"></div>
     <div class="acciones">${pedi
@@ -566,7 +637,7 @@ async function persona(id){
       :`<button class="primario rojo-bg" data-tipo="di">Le di plata</button><button class="primario" data-tipo="devolvio">Me devolvió</button>`}</div></div>
   <div class="carta"><h2>Historial</h2>${movs.length?movs.map(m=>`<div class="item" data-id="${m.id}"><div class="izq"><div class="cat-n">${t[m.tipo]}</div>${m.detalle?`<div class="det">${esc(m.detalle)}</div>`:""}<div class="fecha">${fechaCorta(m.fecha)}</div></div><div class="m ${(m.tipo==="di")!==pedi?"rojo":"verde"}">${plata(m.monto)}</div></div>`).join(""):`<div class="vacio">Sin movimientos.</div>`}
     <div class="nota">Tocá un renglón para cambiarlo o borrarlo.</div></div>`;
-  mostrarLectura(document.getElementById("p-monto"));
+  mostrarLectura(document.getElementById("p-monto"));activarFecha("p-fecha");
   document.getElementById("renombrar").onclick=()=>unaVez(async()=>{
     const n=await pedirTexto("Nuevo nombre",p.nombre);if(!n||n===p.nombre)return;
     await api("/api/personas/"+id,{method:"PUT",body:{nombre:n}});aviso("Nombre cambiado.");render()});
@@ -585,7 +656,9 @@ async function persona(id){
       if(que==="no")render();
       if(que!=="si")return}
     const r=await api("/api/prestamos",{method:"POST",body:d});
-    aviso(`✅ ${t[d.tipo]}: ${plata(n)}`,()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"}));if(sigo())render()}));
+    if(!sigo())return aviso(`✅ ${t[d.tipo]}: ${plata(n)}`,()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"}));
+    const que=await avisoGuardado({titulo:t[d.tipo],monto:n,clase:"",texto:`${p.nombre}\n${DIAS[new Date(d.fecha+"T12:00").getDay()]} ${fechaLinda(d.fecha)}`,deshacer:()=>api(`/api/prestamos/${r.id}`,{method:"DELETE"})});
+    if(sigo()&&que!=="deshecho")render()}));
   app.querySelectorAll(".item").forEach(el=>el.onclick=()=>location.hash="#editar-prestamo/"+el.dataset.id);
 }
 
@@ -595,13 +668,13 @@ function editarPrestamo(p,m){
     <div class="elegida">${p.tipo==="me_prestaron"?"🏦":"👤"} ${esc(p.nombre)}</div>
     <label for="e-tipo">¿Qué fue?</label><select id="e-tipo"><option value="di" ${m.tipo==="di"?"selected":""}>${t.di}</option><option value="devolvio" ${m.tipo==="devolvio"?"selected":""}>${t.devolvio}</option></select>
     <label for="e-monto">¿Cuánto?</label><input id="e-monto" class="monto" inputmode="decimal" autocomplete="off" value="${esc(m.monto.toLocaleString("es-UY",{maximumFractionDigits:2}))}">
-    <label for="e-fecha">¿Qué día?</label><input id="e-fecha" type="date" value="${esc(m.fecha)}">
+    <label>¿Qué día?</label>${campoFecha("e-fecha",m.fecha)}
     <label for="e-det">Nota <small>(opcional)</small></label><input id="e-det" value="${esc(m.detalle||"")}">
     <div id="error" class="error oculto"></div>
     <div class="acciones"><button class="primario" id="guardar">✔ Guardar cambios</button></div>
     <div class="acciones"><button class="peligro" id="borrar">🗑 Borrar esto</button></div></div>`;
   const volver=()=>ir("#persona/"+p.id);
-  mostrarLectura(document.getElementById("e-monto"));
+  mostrarLectura(document.getElementById("e-monto"));activarFecha("e-fecha");
   document.getElementById("guardar").onclick=()=>unaVez(async sigo=>{
     ocultarError();const n=leerMonto(document.getElementById("e-monto").value);if(!montoBien(n))return mostrarError("Escribí cuánto fue.");
     const fecha=document.getElementById("e-fecha").value;if(!fecha)return mostrarError("Elegí el día.");
@@ -695,13 +768,15 @@ async function render(){
     if(!sesion){clearTimeout(lento);return pantallaLogin()}
     if(!INFO){await api("/api/info");await cargarCats();INFO={get hoy(){return hoyISO()}}}
     const [ruta,a="",b=""]=hashActual().slice(1).split("/");
-    if(["anotar","editar","editar-prestamo","enviar"].includes(ruta))document.getElementById("toast").classList.add("oculto"); // que no tape el botón Guardar
-    if(!["inicio","gasto","cobro","nueva-categoria"].includes(ruta))await fresco();
+    if(["anotar","repetir","editar","editar-prestamo","enviar"].includes(ruta))document.getElementById("toast").classList.add("oculto"); // que no tape el botón Guardar
+    if(ruta==="inicio")await Promise.race([fresco().catch(()=>{}),new Promise(ok=>setTimeout(ok,1500))]); // si tarda, muestra los botones igual
+    else if(!["cobro","nueva-categoria"].includes(ruta))await fresco();
     clearTimeout(lento);if(t!==turno)return;
     const cat=CATS.find(c=>c.id==a),tipo=a==="ingreso"?"ingreso":"gasto";
-    if(ruta==="gasto")return pantallaCategorias("gasto");
-    if(ruta==="cobro")return pantallaCategorias("ingreso");
-    if(ruta==="anotar")return cat?formulario({tipo:cat.tipo,categoria:cat.nombre}):ir("#inicio");
+    if(ruta==="gasto")return await pantallaCategorias("gasto");
+    if(ruta==="cobro")return await pantallaCategorias("ingreso");
+    if(ruta==="anotar")return cat?formulario({tipo:cat.tipo,categoria:cat.nombre,mes:/^\d{4}-(0\d|1[0-2])$/.test(b)?b:""}):ir("#inicio");
+    if(ruta==="repetir"){const x=(await api("/api/siempre")).find(y=>y.id==a);if(t!==turno)return;return x?formulario({tipo:"gasto",categoria:x.categoria,monto:x.monto,detalle:x.detalle}):ir("#gasto")}
     if(ruta==="editar"){const m=(await api("/api/movimientos")).find(x=>x.id==a);if(t!==turno)return;return m?formulario(m):ir("#lista")}
     if(ruta==="nueva-categoria")return nuevaCategoria(tipo,b==="lista");
     if(ruta==="categorias")return await gestionarCategorias(tipo);
@@ -710,6 +785,7 @@ async function render(){
     if(ruta==="papelera")return await pantallaPapelera(a);
     if(ruta==="resumen")return await pantallaResumen();
     if(ruta==="prestamos")return await prestamos();
+    if(ruta==="informes")return await pantallaInformes(a);
     if(ruta==="enviar")return await enviarMail(a);
     if(ruta==="persona")return await persona(a);
     if(ruta==="editar-prestamo"){const m=vivos(S.prest).find(x=>x.id==a),p=m&&(await api("/api/personas")).find(x=>x.id===m.persona_id);
